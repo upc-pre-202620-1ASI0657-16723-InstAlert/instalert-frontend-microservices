@@ -1,9 +1,10 @@
+import { TranslateModule } from '@ngx-translate/core';
 import { Component, input, output } from '@angular/core';
 
 @Component({
   selector: 'app-location-permission-modal',
   standalone: true,
-  imports: [],
+  imports: [TranslateModule],
   templateUrl: './location-permission-modal.html',
   styleUrl: './location-permission-modal.css',
 })

@@ -1,38 +1,44 @@
 <div class="modal-backdrop">
   <div class="modal-container" [class.border-red]="modalState() === 'denied'">
-
     <div class="icon-wrapper">
       <div class="circle-icon" [class.bg-red]="modalState() === 'denied'"></div>
     </div>
 
     @if (modalState() === 'request') {
-      <h2 class="modal-title">¿Permitir acceso a tu ubicación?</h2>
+      <h2 class="modal-title">{{ 'PANIC_UI.ALLOW_ACCESS_TO_YOUR_LOCATION' | translate }}</h2>
       <p class="modal-description">
-        InstAlert necesita tu ubicacion para adjuntarla a la alerta de emergencia.
+        {{ 'PANIC_UI.INSTALERT_NEEDS_YOUR_LOCATION_TO_ATTACH_IT_TO_THE' | translate }}
       </p>
 
       <ul class="benefits-list">
-        <li>Ubicacion exacta adjuntada a tu alerta</li>
-        <li>Datos solo usados en emergencias</li>
-        <li>Historial privado de tus alertas</li>
+        <li>{{ 'PANIC_UI.BROWSER_LOCATION_ATTACHED_TO_YOUR_ALERT' | translate }}</li>
+        <li>{{ 'PANIC_UI.LOCATION_USED_FOR_YOUR_EMERGENCY_ALERT' | translate }}</li>
+        <li>{{ 'PANIC_UI.PRIVATE_ALERT_HISTORY' | translate }}</li>
       </ul>
 
       <div class="action-buttons">
-        <button class="btn-deny" (click)="makeDecision(false)">Denegar</button>
-        <button class="btn-allow" (click)="makeDecision(true)">Solicitar ubicación</button>
+        <button class="btn-deny" (click)="makeDecision(false)">
+          {{ 'PANIC_UI.DENY' | translate }}
+        </button>
+        <button class="btn-allow" (click)="makeDecision(true)">
+          {{ 'PANIC_UI.REQUEST_LOCATION' | translate }}
+        </button>
       </div>
 
-      <div class="modal-footer">Requerido para el funcionamiento del Boton de Panico</div>
+      <div class="modal-footer">
+        {{ 'PANIC_UI.REQUIRED_TO_CREATE_AN_ALERT_WITH_THE_PANIC_BUTTON' | translate }}
+      </div>
     }
 
     @if (modalState() === 'denied') {
-      <h2 class="modal-title">Se ha denegado el acceso a la ubicación</h2>
-      <p class="modal-description" style="margin-bottom: 32px;">
-        InstAlert necesita tu ubicación para adjuntarla a la alerta de emergencia. Esta opción no estará disponible hasta permitir acceso a la ubicación
+      <h2 class="modal-title">{{ 'PANIC_UI.LOCATION_ACCESS_WAS_DENIED' | translate }}</h2>
+      <p class="modal-description" style="margin-bottom: 32px">
+        {{ 'PANIC_UI.INSTALERT_NEEDS_YOUR_LOCATION_TO_ATTACH_IT_TO_THE_LABEL' | translate }}
       </p>
 
-      <button class="btn-allow-white" (click)="makeDecision(true)">Permitir</button>
+      <button class="btn-allow-white" (click)="makeDecision(true)">
+        {{ 'PANIC_UI.ALLOW' | translate }}
+      </button>
     }
-
   </div>
 </div>
