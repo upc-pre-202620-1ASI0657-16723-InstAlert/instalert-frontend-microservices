@@ -1,3 +1,4 @@
+import { provideTranslateService } from '@ngx-translate/core';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
@@ -21,7 +22,7 @@ describe('Account session and atomic registration', () => {
   const jwt = (exp: number) => `header.${btoa(JSON.stringify({ iss: 'ms-account', aud: 'instalert-api', exp }))}.signature`;
   beforeEach(() => {
     localStorage.clear();
-    TestBed.configureTestingModule({ providers: [provideRouter([{path: 'login', children: []}, {path: 'app', children: [{path: 'dashboard', children: []}]}, {path: 'admin', children: []}]), provideHttpClient(), provideHttpClientTesting()] });
+    TestBed.configureTestingModule({ providers: [provideTranslateService(),provideRouter([{path: 'login', children: []}, {path: 'app', children: [{path: 'dashboard', children: []}]}, {path: 'admin', children: []}]), provideHttpClient(), provideHttpClientTesting()] });
     store = TestBed.inject(UserStore); http = TestBed.inject(HttpTestingController);
   });
   afterEach(() => { http.verify(); localStorage.clear(); });
