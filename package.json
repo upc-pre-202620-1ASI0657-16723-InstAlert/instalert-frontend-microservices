@@ -5,8 +5,8 @@
   "author": "Sebastian, Breithner, Leonardo, Alexander",
   "scripts": {
     "ng": "ng",
-    "start": "ng serve",
-    "build": "ng build",
+    "start": "node init && ng serve",
+    "build": "node init && ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "api": "json-server --watch server/db.json --routes server/routes.json --port 3000",
@@ -28,8 +28,10 @@
     "@angular/router": "^21.2.9",
     "@ngx-translate/core": "^17.0.0",
     "@ngx-translate/http-loader": "^17.0.0",
+    "dotenv": "^8.2.0",
     "json-server": "^0.17.4",
     "leaflet": "^1.9.4",
+    "node-fetch": "^3.3.2",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },
