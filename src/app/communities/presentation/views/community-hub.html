@@ -1,0 +1,329 @@
+<div class="community-page">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">{{ 'COMMUNITY.EYEBROW' | translate }}</p>
+      <h1>{{ 'COMMUNITY.TITLE' | translate }}</h1>
+      <p>{{ 'COMMUNITY.INTRO' | translate }}</p>
+    </div>
+    <a class="button secondary" routerLink="/app/avisos"
+      >{{ 'COMMUNITY.CONTACTS_LINK' | translate }} <span aria-hidden="true">↗</span></a
+    >
+  </header>
+  @if (error()) {
+    <div class="feedback" role="alert">{{ error() | translate }}</div>
+  }
+  <div class="summary-grid">
+    <div class="summary">
+      <span class="summary-number">{{ communities().length }}</span
+      ><span>{{ 'COMMUNITY.VISIBLE_COUNT' | translate }}</span>
+    </div>
+    <div class="summary">
+      <span class="summary-number green">{{ joinedCount() }}</span
+      ><span>{{ 'COMMUNITY.JOINED_COUNT' | translate }}</span>
+    </div>
+    <div class="summary">
+      <span class="summary-number coral">{{ ownedCount() }}</span
+      ><span>{{ 'COMMUNITY.OWNED_COUNT' | translate }}</span>
+    </div>
+  </div>
+  <div class="community-layout">
+    <section class="panel create-panel" aria-labelledby="create-community-heading">
+      <div class="section-heading">
+        <span class="section-icon" aria-hidden="true">+</span>
+        <div>
+          <h2 id="create-community-heading">{{ 'COMMUNITY.CREATE_TITLE' | translate }}</h2>
+          <p>{{ 'COMMUNITY.CREATE_HELP' | translate }}</p>
+        </div>
+      </div>
+      <form (ngSubmit)="create()">
+        <label for="community-name">{{ 'COMMUNITY.NAME' | translate }}</label
+        ><input
+          id="community-name"
+          name="community-name"
+          [(ngModel)]="name"
+          maxlength="100"
+          required
+          [placeholder]="'COMMUNITY.NAME_PLACEHOLDER' | translate"
+          [disabled]="busy()"
+        />
+        <label for="community-description">{{ 'COMMUNITY.DESCRIPTION' | translate }}</label
+        ><textarea
+          id="community-description"
+          name="community-description"
+          [(ngModel)]="description"
+          maxlength="255"
+          rows="3"
+          [placeholder]="'COMMUNITY.DESCRIPTION_PLACEHOLDER' | translate"
+          [disabled]="busy()"
+        ></textarea>
+        <label class="privacy-option"
+          ><span
+            ><strong>{{ 'COMMUNITY.PRIVATE' | translate }}</strong
+            ><small>{{ 'COMMUNITY.PRIVATE_HELP' | translate }}</small></span
+          ><input
+            name="private-community"
+            type="checkbox"
+            [(ngModel)]="privateGroup"
+            [disabled]="busy()"
+        /></label>
+        <button class="button primary full-width" type="submit" [disabled]="!name.trim() || busy()">
+          {{ 'COMMUNITY.CREATE_ACTION' | translate }}
+        </button>
+      </form>
+    </section>
+    <section class="panel directory-panel" aria-labelledby="community-directory-heading">
+      <div class="section-heading directory-heading">
+        <div>
+          <h2 id="community-directory-heading">
+            {{ 'COMMUNITY.DIRECTORY_TITLE' | translate }}
+            <span class="count">{{ communities().length }}</span>
+          </h2>
+          <p>{{ 'COMMUNITY.DIRECTORY_HELP' | translate }}</p>
+        </div>
+        <label class="search"
+          ><span aria-hidden="true">⌕</span
+          ><input
+            type="search"
+            [(ngModel)]="search"
+            [attr.aria-label]="'COMMUNITY.SEARCH' | translate"
+            [placeholder]="'COMMUNITY.SEARCH' | translate"
+        /></label>
+      </div>
+      @if (loading()) {
+        <p class="empty-state" role="status">{{ 'COMMUNITY.LOADING' | translate }}</p>
+      } @else if (!listFailed()) {
+        <div class="community-grid">
+          @for (c of filteredCommunities; track c.id) {
+            <article class="community-card" [class.selected]="selected === c.id">
+              <div class="community-card-header">
+                <span class="community-avatar" aria-hidden="true">{{ initials(c.name) }}</span
+                ><span class="badge" [class.private-badge]="c.isPrivate">{{
+                  (c.isPrivate ? 'COMMUNITY.PRIVATE' : 'COMMUNITY.PUBLIC') | translate
+                }}</span>
+              </div>
+              <h3>{{ c.name }}</h3>
+              <p class="community-description">
+                {{ c.description || ('COMMUNITY.NO_DESCRIPTION' | translate) }}
+              </p>
+              <div class="membership-label">
+                <span class="status-dot" aria-hidden="true"></span
+                >{{
+                  (isOwner(c)
+                    ? 'COMMUNITY.OWNER'
+                    : c.member
+                      ? 'COMMUNITY.MEMBER'
+                      : 'COMMUNITY.AVAILABLE'
+                  ) | translate
+                }}
+              </div>
+              <div class="community-actions">
+                @if (!c.member && !c.isPrivate && !isOwner(c)) {
+                  <button class="button join-button" (click)="join(c.id)" [disabled]="busy()">
+                    {{ 'COMMUNITY.JOIN' | translate }}
+                  </button>
+                }
+                @if (c.member || isOwner(c)) {
+                  <button class="button secondary" (click)="select(c.id)" [disabled]="busy()">
+                    {{ 'COMMUNITY.VIEW_SUPPORT' | translate }}
+                  </button>
+                }
+                @if (isOwner(c)) {
+                  <button class="button quiet danger" (click)="remove(c.id)" [disabled]="busy()">
+                    {{ 'COMMUNITY.DELETE' | translate }}
+                  </button>
+                } @else if (c.member) {
+                  <button class="button quiet" (click)="leave(c.id)" [disabled]="busy()">
+                    {{ 'COMMUNITY.LEAVE' | translate }}
+                  </button>
+                }
+              </div>
+            </article>
+          } @empty {
+            <div class="empty-state">
+              <span class="empty-symbol" aria-hidden="true">◇</span>
+              <h3>
+                {{ (search ? 'COMMUNITY.NO_MATCHES' : 'COMMUNITY.NO_COMMUNITIES') | translate }}
+              </h3>
+              <p>{{ (search ? 'COMMUNITY.SEARCH_HELP' : 'COMMUNITY.EMPTY_HELP') | translate }}</p>
+            </div>
+          }
+        </div>
+      }
+    </section>
+  </div>
+  @if (selected) {
+    <section class="panel support-panel" aria-labelledby="support-heading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">{{ selectedCommunity?.name }}</p>
+          <h2 id="support-heading">{{ 'COMMUNITY.SUPPORT_TITLE' | translate }}</h2>
+          <p>{{ 'COMMUNITY.SUPPORT_HELP' | translate }}</p>
+        </div>
+        <button class="button quiet" (click)="closeSupport()" [disabled]="busy()">
+          {{ 'COMMUNITY.CLOSE' | translate }}
+        </button>
+      </div>
+      <div class="support-layout">
+        <form class="support-form" (ngSubmit)="support()">
+          <label for="support-message">{{ 'COMMUNITY.SUPPORT_LABEL' | translate }}</label
+          ><textarea
+            id="support-message"
+            name="support-message"
+            [(ngModel)]="supportText"
+            maxlength="1000"
+            rows="4"
+            [placeholder]="'COMMUNITY.SUPPORT_PLACEHOLDER' | translate"
+            [disabled]="busy()"
+          ></textarea
+          ><button type="submit" class="button primary" [disabled]="!supportText.trim() || busy()">
+            {{ 'COMMUNITY.REQUEST_SUPPORT' | translate }}
+          </button>
+        </form>
+        <div class="request-list" aria-live="polite">
+          @if (loadingRequests()) {
+            <p class="empty-state">{{ 'COMMUNITY.LOADING_REQUESTS' | translate }}</p>
+          } @else {
+            @for (r of requests(); track r.id) {
+              <article class="request-card">
+                <div class="request-heading">
+                  <span class="badge" [class.active-badge]="r.status === 'ACTIVE'">{{
+                    (r.status === 'ACTIVE'
+                      ? 'COMMUNITY.REQUEST_ACTIVE'
+                      : r.status === 'RESOLVED'
+                        ? 'COMMUNITY.REQUEST_RESOLVED'
+                        : 'COMMUNITY.REQUEST_OTHER'
+                    ) | translate
+                  }}</span
+                  ><time>{{ date(r.created_at) }}</time>
+                </div>
+                <p>{{ r.description }}</p>
+                <div class="request-footer">
+                  <span>{{ person(r.account_id) }}</span>
+                  @if (canResolve(r)) {
+                    <button class="button secondary" (click)="resolve(r.id)" [disabled]="busy()">
+                      {{ 'COMMUNITY.RESOLVE' | translate }}
+                    </button>
+                  }
+                </div>
+              </article>
+            } @empty {
+              <div class="empty-state">
+                <h3>{{ 'COMMUNITY.NO_REQUESTS' | translate }}</h3>
+                <p>{{ 'COMMUNITY.NO_REQUESTS_HELP' | translate }}</p>
+              </div>
+            }
+          }
+        </div>
+      </div>
+    </section>
+  }
+  <section class="panel monitoring-panel" aria-labelledby="monitoring-heading">
+    <div class="section-heading">
+      <div class="heading-with-icon">
+        <span class="section-icon" aria-hidden="true"
+          ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6l-8-3Z" />
+            <path d="m8 12 3 3 5-6" /></svg
+        ></span>
+        <div>
+          <h2 id="monitoring-heading">{{ 'COMMUNITY.MONITORING_TITLE' | translate }}</h2>
+          <p>{{ 'COMMUNITY.MONITORING_HELP' | translate }}</p>
+        </div>
+      </div>
+      <span class="badge">{{ 'COMMUNITY.ONE_HOUR' | translate }}</span>
+    </div>
+    <div class="monitoring-note">
+      <span aria-hidden="true">ⓘ</span>
+      <p>{{ 'COMMUNITY.MONITORING_NOTE' | translate }}</p>
+    </div>
+    <form class="grant-form" (ngSubmit)="grant()">
+      <div>
+        <label for="monitoring-contact">{{ 'COMMUNITY.CONTACT' | translate }}</label
+        ><select
+          id="monitoring-contact"
+          name="monitoring-contact"
+          [(ngModel)]="target"
+          [disabled]="busy()"
+        >
+          <option value="">{{ 'COMMUNITY.SELECT_CONTACT' | translate }}</option>
+          @for (p of directory(); track p.accountId) {
+            <option [value]="p.accountId">{{ p.name }}</option>
+          }
+        </select>
+      </div>
+      <button class="button primary" type="submit" [disabled]="!target || busy()">
+        {{ 'COMMUNITY.AUTHORIZE' | translate }}
+      </button>
+    </form>
+    <h3 class="list-title">{{ 'COMMUNITY.PERMISSIONS' | translate }}</h3>
+    <div class="grant-list">
+      @for (g of grants(); track g.id) {
+        <article class="grant-card">
+          <div class="grant-info">
+            <div class="grant-people">
+              <strong>{{ person(g.owner_account_id) }}</strong
+              ><span aria-hidden="true">→</span
+              ><strong>{{ person(g.recipient_account_id) }}</strong>
+            </div>
+            <p>
+              {{ 'COMMUNITY.UNTIL' | translate }} <time>{{ date(g.expires_at) }}</time>
+            </p>
+            <span class="badge" [class.active-badge]="grantStatus(g) === 'ACTIVE'">{{
+              'COMMUNITY.GRANT_' + grantStatus(g) | translate
+            }}</span>
+          </div>
+          <div class="grant-actions">
+            @if (g.owner_account_id === user.user()?.accountId && !g.revoked) {
+              <button class="button quiet danger" (click)="revoke(g.id)" [disabled]="busy()">
+                {{ 'COMMUNITY.REVOKE' | translate }}
+              </button>
+            }
+            @if (g.recipient_account_id === user.user()?.accountId && grantStatus(g) === 'ACTIVE') {
+              <button
+                class="button secondary"
+                (click)="monitor(g.owner_account_id)"
+                [disabled]="busy() || loadingMonitoring()"
+              >
+                {{ 'COMMUNITY.VIEW_ALERTS' | translate }}
+              </button>
+            }
+          </div>
+        </article>
+      } @empty {
+        <p class="permission-empty">{{ 'COMMUNITY.NO_GRANTS' | translate }}</p>
+      }
+    </div>
+    @if (loadingMonitoring()) {
+      <p class="permission-empty" role="status">{{ 'COMMUNITY.LOADING_ALERTS' | translate }}</p>
+    }
+    @if (monitoring() !== null) {
+      <div class="monitoring-results" aria-live="polite">
+        <h3>
+          {{ 'COMMUNITY.AUTHORIZED_ALERTS' | translate }}
+          <span class="count">{{ monitoring()?.length }}</span>
+        </h3>
+        <p class="monitoring-person">{{ person(monitoredOwner()) }}</p>
+        <div class="alert-grid">
+          @for (alert of monitoring(); track alert.id) {
+            <article class="alert-card">
+              <div class="request-heading">
+                <strong>{{ alertType(alert.type) }}</strong
+                ><span class="badge active-badge">{{
+                  (alert.status === 'ACTIVE' ? 'COMMUNITY.ALERT_ACTIVE' : 'COMMUNITY.ALERT_OTHER')
+                    | translate
+                }}</span>
+              </div>
+              <time>{{ date(alert.createdAt) }}</time>
+              <p>
+                {{ 'COMMUNITY.LOCATION' | translate }}: {{ alert.latitude }}, {{ alert.longitude }}
+              </p>
+              <p class="alert-reference">{{ 'COMMUNITY.ALERT_ID' | translate }}: {{ alert.id }}</p>
+            </article>
+          } @empty {
+            <p class="permission-empty">{{ 'COMMUNITY.NO_ACTIVE_ALERTS' | translate }}</p>
+          }
+        </div>
+      </div>
+    }
+  </section>
+</div>
