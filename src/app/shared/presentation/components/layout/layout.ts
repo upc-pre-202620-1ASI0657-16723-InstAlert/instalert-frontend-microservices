@@ -1,10 +1,11 @@
+import { uiMessage } from '../../ui-message';
 import { Component, inject } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatListModule } from '@angular/material/list';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { LanguageSwitcher } from '../language-switcher/language-switcher';
 import { UserStore } from '../../../../../app/account/application/user-store';
 
@@ -24,6 +25,10 @@ import { UserStore } from '../../../../../app/account/application/user-store';
 })
 export class Layout {
   title = '';
+  private translate = inject(TranslateService);
+  roleLabel() {
+    return uiMessage(this.translate, this.user()?.role || 'Ciudadano');
+  }
   private userStore = inject(UserStore);
 
   readonly user = this.userStore.user;
