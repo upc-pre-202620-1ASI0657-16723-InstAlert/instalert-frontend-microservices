@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.spec.json",
+  "include": [
+    "src/**/*.d.ts",
+    "src/app/communities/presentation/views/notifications/notifications.spec.ts"
+  ],
+  "compilerOptions": {
+    "resolveJsonModule": true
+  }
+}

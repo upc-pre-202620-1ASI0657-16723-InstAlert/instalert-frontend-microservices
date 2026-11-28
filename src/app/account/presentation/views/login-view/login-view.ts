@@ -1,3 +1,6 @@
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { uiMessage } from '../../../../shared/presentation/ui-message';
+import { LanguageSwitcher } from '../../../../shared/presentation/components/language-switcher/language-switcher';
 import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -7,12 +10,16 @@ import { UserStore } from '../../../application/user-store';
 @Component({
   selector: 'app-login-view',
   standalone: true,
-  imports: [FormsModule, NgIf],
+  imports: [TranslateModule, LanguageSwitcher, FormsModule, NgIf],
   templateUrl: './login-view.html',
   styleUrl: './login-view.css',
 })
 export class LoginView {
   private userStore = inject(UserStore);
+  private translate = inject(TranslateService);
+  message(value: string | null | undefined) {
+    return uiMessage(this.translate, value);
+  }
   private router = inject(Router);
 
   email = '';
@@ -30,4 +37,3 @@ export class LoginView {
     this.router.navigate(['/register']);
   }
 }
-

@@ -1,63 +1,73 @@
 <div class="register-page">
   <div class="register-container">
-
     <div class="left-panel">
       <div class="brand">
         <span class="shield">!</span>
         <h1>InstAlert</h1>
       </div>
-      <p class="tagline">Únete a la comunidad y mantente seguro.</p>
+      <p class="tagline">{{ 'APP_UI.JOIN_THE_COMMUNITY_AND_STAY_SAFE' | translate }}</p>
       <div class="decorative-circle c1"></div>
       <div class="decorative-circle c2"></div>
     </div>
 
     <div class="right-panel">
+      <app-language-switcher></app-language-switcher>
       <div class="register-card">
-        <h2>Crear cuenta</h2>
-        <p class="subtitle">Completa tus datos para registrarte</p>
+        <h2>{{ 'APP_UI.CREATE_ACCOUNT' | translate }}</h2>
+        <p class="subtitle">{{ 'APP_UI.ENTER_YOUR_DETAILS_TO_SIGN_UP' | translate }}</p>
 
         <div class="row">
           <div class="input-group">
-            <label>Nombre</label>
-            <input [(ngModel)]="name" type="text" placeholder="Juan"/>
+            <label>{{ 'APP_UI.NAME' | translate }}</label>
+            <input
+              [(ngModel)]="name"
+              type="text"
+              [placeholder]="'APP_UI.FIRST_NAME_EXAMPLE' | translate"
+            />
           </div>
           <div class="input-group">
-            <label>Apellido</label>
-            <input [(ngModel)]="lastName" type="text" placeholder="Pérez"/>
+            <label>{{ 'APP_UI.LAST_NAME' | translate }}</label>
+            <input
+              [(ngModel)]="lastName"
+              type="text"
+              [placeholder]="'APP_UI.LAST_NAME_EXAMPLE' | translate"
+            />
           </div>
         </div>
 
         <div class="input-group">
-          <label>Correo electrónico</label>
-          <input [(ngModel)]="email" type="email" placeholder="tucorreo@email.com"/>
+          <label>{{ 'APP_UI.EMAIL' | translate }}</label>
+          <input [(ngModel)]="email" type="email" placeholder="name@example.com" />
         </div>
 
         <div class="input-group">
-          <label>Contraseña</label>
-          <input [(ngModel)]="password" type="password" placeholder="••••••••"/>
+          <label>{{ 'APP_UI.PASSWORD' | translate }}</label>
+          <input [(ngModel)]="password" type="password" placeholder="••••••••" />
         </div>
 
         <div class="input-group">
-          <label>Fecha de nacimiento</label>
-          <input [(ngModel)]="birthDate" type="date"/>
+          <label>{{ 'APP_UI.DATE_OF_BIRTH' | translate }}</label>
+          <input [(ngModel)]="birthDate" type="date" />
         </div>
 
         @if (errorMessage) {
-          <p class="error">{{ errorMessage }}</p>
+          <p class="error">{{ message(errorMessage) }}</p>
         }
         @if (error()) {
-          <p class="error">{{ error() }}</p>
+          <p class="error">{{ message(error()) }}</p>
         }
 
         <button (click)="register()" [disabled]="loading()">
-          {{ loading() ? 'Creando cuenta...' : 'Crear cuenta' }}
+          {{ message(loading() ? 'Creando cuenta...' : 'Crear cuenta') }}
         </button>
 
         <div class="links">
-          <a routerLink="/login">¿Ya tienes cuenta? <span>Inicia sesión</span></a>
+          <a routerLink="/login"
+            >{{ 'APP_UI.ALREADY_HAVE_AN_ACCOUNT' | translate }}
+            <span>{{ 'APP_UI.SIGN_IN' | translate }}</span></a
+          >
         </div>
       </div>
     </div>
-
   </div>
 </div>
