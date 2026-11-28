@@ -1,3 +1,4 @@
+import { uiMessage } from '../../ui-message';
 import { Component, inject, OnDestroy, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
@@ -5,6 +6,8 @@ import { EmergencyHttpAdapter } from '../../../../emergencies/infrastructure/ada
 import { PanicButtonStore } from '../../../../emergencies/application/state/panic-button.store';
 import { environment } from '../../../../../environments/environment';
 import * as L from 'leaflet';
+import { languageChanges, localizeMap, mapText } from '../../maps/map-i18n';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 interface UserSummary {
   id: number;
@@ -32,15 +35,23 @@ interface EmergencySummary {
 @Component({
   selector: 'app-dashboard-view',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, TranslateModule],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
 })
 export class DashboardViewComponent implements AfterViewInit, OnDestroy {
+  roleLabel(value: string) { return uiMessage(this.translate, value); }
   public store = inject(PanicButtonStore);
   private http = inject(HttpClient);
   private emergencies = inject(EmergencyHttpAdapter);
   private cdr = inject(ChangeDetectorRef);
+  private translate = inject(TranslateService);
+  private userMarker?: L.Marker;
+  private mapCleanup?: () => void;
+  private destroyed = false;
+  private languageSubscription = languageChanges(this.translate).subscribe(() => {
+    this.cdr.markForCheck();
+  });
 
   riskLevel: 'safe' | 'warning' | 'danger' = 'safe';
   private map!: L.Map;
@@ -50,8 +61,13 @@ export class DashboardViewComponent implements AfterViewInit, OnDestroy {
   totalCommunities = 0;
   activeEmergenciesCount = 0;
 
-  recentReports: { id: number; type: string; location: string; time: string; severity: string }[] =
-    [];
+  recentReports: {
+    id: number;
+    type: string;
+    location: string;
+    timeReported: string;
+    severity: string;
+  }[] = [];
   nearbyContacts: { id: number; name: string; avatar: string; role: string }[] = [];
 
   ngAfterViewInit(): void {
@@ -63,6 +79,9 @@ export class DashboardViewComponent implements AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.destroyed = true;
+    this.languageSubscription.unsubscribe();
+    this.mapCleanup?.();
     if (this.map) this.map.remove();
   }
 
@@ -126,7 +145,7 @@ export class DashboardViewComponent implements AfterViewInit, OnDestroy {
             id: i.id,
             type: i.type,
             location: i.address,
-            time: this.timeAgo(i.timeReported),
+            timeReported: i.timeReported,
             severity: (i.severity || 'medium').toLowerCase(),
           }));
 
@@ -136,30 +155,45 @@ export class DashboardViewComponent implements AfterViewInit, OnDestroy {
     });
   }
 
-  private timeAgo(dateStr: string): string {
-    if (!dateStr) return '';
-    const date = new Date(dateStr);
-    const diffMs = Date.now() - date.getTime();
-    const diffMin = Math.floor(diffMs / 60000);
+  timeAgo(dateStr: string): string {
+    const timestamp = Date.parse(dateStr);
+    if (!Number.isFinite(timestamp)) return '';
+    const minutes = Math.max(0, Math.floor((Date.now() - timestamp) / 60000));
+    if (minutes < 1) return this.translate.instant('DASHBOARD.TIME_NOW');
+    if (minutes < 60) return this.translate.instant('DASHBOARD.TIME_MINUTES', { count: minutes });
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return this.translate.instant('DASHBOARD.TIME_HOURS', { count: hours });
+    return this.translate.instant('DASHBOARD.TIME_DAYS', { count: Math.floor(hours / 24) });
+  }
 
-    if (diffMin < 1) return 'Ahora mismo';
-    if (diffMin < 60) return `Hace ${diffMin} min`;
-    const diffHrs = Math.floor(diffMin / 60);
-    if (diffHrs < 24) return `Hace ${diffHrs} h`;
-    const diffDays = Math.floor(diffHrs / 24);
-    return `Hace ${diffDays} d`;
+  incidentType(value: string): string {
+    const keys: Record<string, string> = {
+      'Robo / Asalto': 'REPORTES.TIPO_ROBO_ASALTO',
+      'Persona sospechosa': 'REPORTES.TIPO_PERSONA_SOSPECHOSA',
+      'Accidente Vial': 'REPORTES.TIPO_ACCIDENTE_VIAL',
+      'Emergencia Médica': 'REPORTES.TIPO_EMERGENCIA_MEDICA',
+    };
+    return keys[value] ? this.translate.instant(keys[value]) : value;
+  }
+
+  private locationLabel(): HTMLElement {
+    const label = document.createElement('b');
+    label.textContent = mapText(this.translate, 'APPROXIMATE');
+    return label;
   }
 
   private initMap(): void {
-    this.map = L.map('dashboard-map').setView([-12.0464, -77.0428], 14);
+    this.map = L.map('dashboard-map', { zoomControl: false }).setView([-12.0464, -77.0428], 14);
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '© OpenStreetMap contributors',
       maxZoom: 19,
     }).addTo(this.map);
 
+    this.mapCleanup = localizeMap(this.map, this.translate);
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition((pos) => {
+        if (this.destroyed) return;
         const lat = pos.coords.latitude;
         const lng = pos.coords.longitude;
         this.map.setView([lat, lng], 15);
@@ -171,9 +205,9 @@ export class DashboardViewComponent implements AfterViewInit, OnDestroy {
           iconAnchor: [11, 11],
         });
 
-        L.marker([lat, lng], { icon: userIcon })
+        this.userMarker = L.marker([lat, lng], { icon: userIcon })
           .addTo(this.map)
-          .bindPopup('<b>Tu ubicación</b>')
+          .bindPopup(() => this.locationLabel())
           .openPopup();
       });
     }

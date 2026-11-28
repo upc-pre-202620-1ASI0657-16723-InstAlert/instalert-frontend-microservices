@@ -1,3 +1,6 @@
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { uiMessage } from '../../../../shared/presentation/ui-message';
+import { LanguageSwitcher } from '../../../../shared/presentation/components/language-switcher/language-switcher';
 import { Component, inject } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -6,12 +9,16 @@ import { UserStore } from '../../../application/user-store';
 @Component({
   selector: 'app-register-view',
   standalone: true,
-  imports: [FormsModule, RouterModule],
+  imports: [TranslateModule, LanguageSwitcher, FormsModule, RouterModule],
   templateUrl: './register-view.html',
   styleUrl: './register-view.css',
 })
 export class RegisterView {
   private userStore = inject(UserStore);
+  private translate = inject(TranslateService);
+  message(value: string | null | undefined) {
+    return uiMessage(this.translate, value);
+  }
 
   name = '';
   lastName = '';
@@ -22,7 +29,6 @@ export class RegisterView {
 
   readonly error = this.userStore.error;
   readonly loading = this.userStore.loading;
-
 
   register(): void {
     if (!this.name || !this.lastName || !this.email || !this.password) {

@@ -1,10 +1,12 @@
-import { Component, input, output, AfterViewInit, OnDestroy } from '@angular/core';
+import { Component, input, output, inject, AfterViewInit, OnDestroy } from '@angular/core';
 import * as L from 'leaflet';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { localizeMap, mapText } from '../../../../shared/presentation/maps/map-i18n';
 
 @Component({
   selector: 'app-gps-confirmation',
   standalone: true,
-  imports: [],
+  imports: [TranslateModule],
   templateUrl: './gps-confirmation.html',
   styleUrl: './gps-confirmation.css',
 })
@@ -18,15 +20,48 @@ export class GpsConfirmationComponent implements AfterViewInit, OnDestroy {
   onConfirm = output<void>();
   onRequestLocation = output<void>();
 
+  private translate = inject(TranslateService);
   private map!: L.Map;
+  private cleanupMap?: () => void;
+  private initTimer?: ReturnType<typeof setTimeout>;
+  hasLocation() {
+    return Number.isFinite(this.latitude()) && Number.isFinite(this.longitude());
+  }
+  accuracyText() {
+    const value = this.accuracy();
+    return value !== undefined && Number.isFinite(value) && value >= 0
+      ? `±${value} ${this.translate.instant('GPS_CONFIRM.METERS')}`
+      : this.translate.instant('GPS_CONFIRM.UNKNOWN');
+  }
+  precisionKey() {
+    const value = this.accuracy();
+    return value === undefined || !Number.isFinite(value) || value < 0
+      ? 'UNKNOWN'
+      : value <= 100
+        ? 'PRECISE'
+        : value <= 1000
+          ? 'MODERATE'
+          : 'APPROXIMATE';
+  }
+  coordinate(value: number | undefined) {
+    return value !== undefined && Number.isFinite(value) ? `${value}°` : '—';
+  }
+  addressText() {
+    const value = this.address();
+    return value === 'Ubicación del navegador'
+      ? this.translate.instant('GPS_CONFIRM.BROWSER_LOCATION')
+      : value || this.translate.instant('GPS_CONFIRM.ADDRESS_PENDING');
+  }
 
   ngAfterViewInit() {
-    setTimeout(() => {
+    this.initTimer = setTimeout(() => {
       this.initMap();
     }, 100);
   }
 
   ngOnDestroy() {
+    clearTimeout(this.initTimer);
+    this.cleanupMap?.();
     if (this.map) this.map.remove();
   }
 
@@ -34,7 +69,7 @@ export class GpsConfirmationComponent implements AfterViewInit, OnDestroy {
     const lat = this.latitude() ?? -12.0464;
     const lng = this.longitude() ?? -77.0428;
 
-    this.map = L.map('gps-confirm-map').setView([lat, lng], 15);
+    this.map = L.map('gps-confirm-map', { zoomControl: false }).setView([lat, lng], 15);
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '© OpenStreetMap contributors',
@@ -49,12 +84,17 @@ export class GpsConfirmationComponent implements AfterViewInit, OnDestroy {
 
     L.marker([lat, lng], { icon: userIcon })
       .addTo(this.map)
-      .bindPopup('<b>Tu ubicación GPS</b>')
+      .bindPopup(() => {
+        const node = document.createElement('b');
+        node.textContent = mapText(this.translate, 'APPROXIMATE');
+        return node;
+      })
       .openPopup();
+    this.cleanupMap = localizeMap(this.map, this.translate);
   }
 
   confirmLocation() {
-    this.onConfirm.emit();
+    if (!this.isLoading() && this.hasLocation()) this.onConfirm.emit();
   }
 
   refreshLocation() {

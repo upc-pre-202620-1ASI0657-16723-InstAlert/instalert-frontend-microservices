@@ -1,6 +1,14 @@
-@if (store.error()) { <p role="alert">{{ store.error() }}</p> }
-@if (store.busy()) { <p role="status">Confirmando operación...</p> }
-@if (store.dashboardState() === 'idle' && store.permissionState() === 'granted' && !store.locationConfirmed()) {
+@if (store.error()) {
+  <p role="alert">{{ store.error() | translate }}</p>
+}
+@if (store.busy()) {
+  <p role="status">{{ 'PANIC_UI.CONFIRMING_OPERATION' | translate }}</p>
+}
+@if (
+  store.dashboardState() === 'idle' &&
+  store.permissionState() === 'granted' &&
+  !store.locationConfirmed()
+) {
   <app-gps-confirmation
     [latitude]="store.currentLocation()?.latitude"
     [longitude]="store.currentLocation()?.longitude"
@@ -8,50 +16,69 @@
     [address]="store.currentLocation()?.address"
     [isLoading]="isFetchingLocation"
     (onConfirm)="handleLocationConfirmed()"
-    (onRequestLocation)="fetchLocation()">
+    (onRequestLocation)="fetchLocation()"
+  >
   </app-gps-confirmation>
 }
 
-@if ((store.permissionState() === 'granted' && store.locationConfirmed()) || store.dashboardState() !== 'idle') {
+@if (
+  (store.permissionState() === 'granted' && store.locationConfirmed()) ||
+  store.dashboardState() !== 'idle'
+) {
   @if (store.dashboardState() === 'idle') {
     <div class="dashboard-layout">
       <div class="left-column">
-        <div class="status-bar safe">
-          Sistema activo — Todo en calma
-        </div>
+        <div class="status-bar safe">{{ 'PANIC_UI.SYSTEM_ACTIVE_ALL_CLEAR' | translate }}</div>
 
         <app-panic-button
           [location]="store.currentLocation()"
-          (alertConfirmed)="handleAlertDispatch()">
+          (alertConfirmed)="handleAlertDispatch()"
+        >
         </app-panic-button>
 
         <div class="location-card">
-          <h3>Ubicación actual</h3>
-          <div class="loc-details">Lat: {{ store.currentLocation()?.latitude }} | Lon: {{ store.currentLocation()?.longitude }} | Precision: ±{{ store.currentLocation()?.accuracy }}m</div>
-          <div class="loc-badge">GPS capturado automáticamente</div>
+          <h3>{{ 'PANIC_UI.CURRENT_LOCATION' | translate }}</h3>
+          <div class="loc-details">
+            {{ 'PANIC_UI.LAT' | translate }} {{ store.currentLocation()?.latitude }}
+            {{ 'PANIC_UI.LON' | translate }} {{ store.currentLocation()?.longitude }}
+            {{ 'PANIC_UI.ACCURACY' | translate }}{{ store.currentLocation()?.accuracy }}m
+          </div>
+          <div class="loc-badge">{{ 'PANIC_UI.LOCATION_CAPTURED_AUTOMATICALLY' | translate }}</div>
         </div>
 
         <div class="stats-grid">
           <div class="stat-card">
             <span class="stat-value text-red">{{ totalActiveAlertsCount }}</span>
-            <span class="stat-label">Alertas<br>Activas</span>
+            <span class="stat-label"
+              >{{ 'PANIC_UI.ALERTS' | translate }}<br />{{
+                'PANIC_UI.ACTIVE_LABEL' | translate
+              }}</span
+            >
           </div>
           <div class="stat-card">
             <span class="stat-value text-orange">{{ totalUsers }}</span>
-            <span class="stat-label">Usuarios<br>registrados</span>
+            <span class="stat-label"
+              >{{ 'PANIC_UI.USERS' | translate }}<br />{{ 'PANIC_UI.REGISTERED' | translate }}</span
+            >
           </div>
           <div class="stat-card">
             <span class="stat-value text-green">±{{ gpsPrecision }}m</span>
-            <span class="stat-label">GPS<br>Precisión</span>
+            <span class="stat-label"
+              >{{ 'PANIC_UI.GPS' | translate }}<br />{{
+                'PANIC_UI.ACCURACY_LABEL' | translate
+              }}</span
+            >
           </div>
           <div class="stat-card">
-            <span class="stat-value text-blue">{{ avgResponseTime }}</span>
-            <span class="stat-label">Tiempo<br>Respuesta</span>
+            <span class="stat-value text-blue latest-alert-value">{{ latestAlertTime }}</span>
+            <span class="stat-label"
+              >{{ 'PANIC_UI.LATEST_ALERT' | translate }}</span
+            >
           </div>
         </div>
 
         <div class="history-section">
-          <div class="section-header">VISTA PREVIA — HISTORIAL</div>
+          <div class="section-header">{{ 'PANIC_UI.PREVIEW_HISTORY' | translate }}</div>
           <app-alert-history-list [alerts]="store.alertHistory()"></app-alert-history-list>
         </div>
       </div>
@@ -59,41 +86,50 @@
       <div class="right-column">
         <div class="radar-panel">
           <div class="radar-header">
-            <span class="radar-badge dark">Mapa local</span>
-            <span class="radar-badge alert">⚠️ Mapa en tiempo real</span>
+            <span class="radar-badge dark">{{ 'DASHBOARD.LOCAL_MAP' | translate }}</span>
+            <span class="radar-badge alert">{{ 'MAP.APPROXIMATE' | translate }}</span>
           </div>
 
-          <div class="radar-map" style="padding: 0; height: 350px; overflow: hidden; border-radius: 0 0 12px 12px;">
+          <div
+            class="radar-map"
+            style="padding: 0; height: 350px; overflow: hidden; border-radius: 0 0 12px 12px"
+          >
             <app-emergency-map
               [userLocation]="store.currentLocation()"
-              [alerts]="store.alertHistory()">
+              [alerts]="store.alertHistory()"
+            >
             </app-emergency-map>
           </div>
 
           <div class="radar-footer">
-            <span><div class="legend-dot bg-blue"></div> Tú</span>
+            <span
+              ><div class="legend-dot bg-blue"></div>
+              {{ 'REPORTES.TU_UBICACION' | translate }}</span
+            >
           </div>
         </div>
 
         <div class="active-alerts-section">
-          <div class="section-header">INCIDENTES REGISTRADOS</div>
+          <div class="section-header">{{ 'PANIC_UI.REGISTERED_INCIDENTS' | translate }}</div>
           <div class="alerts-list">
-
             @if (activeIncidents.length === 0) {
-              <p style="color: #8D9AAF; font-size: 12px; padding: 10px 0;">No hay incidentes disponibles por el momento.</p>
+              <p style="color: #8d9aaf; font-size: 12px; padding: 10px 0">
+                {{ 'PANIC_UI.NO_INCIDENTS_ARE_AVAILABLE_AT_THE_MOMENT' | translate }}
+              </p>
             }
 
             @for (inc of activeIncidents; track inc.id) {
               <div class="alert-item">
                 <div class="alert-icon" [ngClass]="inc.severityClass.bg">!</div>
                 <div class="alert-info">
-                  <h4>{{ inc.title }}</h4>
-                  <p>{{ inc.locationStr }}</p>
+                  <h4>{{ incidentTitle(inc.title) }}</h4>
+                  <p>{{ incidentLocation(inc) }}</p>
                 </div>
-                <div class="alert-status" [ngClass]="inc.severityClass.text">{{ inc.statusText }}</div>
+                <div class="alert-status" [ngClass]="inc.severityClass.text">
+                  {{ incidentState(inc.statusText) }}
+                </div>
               </div>
             }
-
           </div>
         </div>
       </div>
@@ -101,40 +137,47 @@
   }
 
   @if (store.dashboardState() === 'active') {
-    <app-active-alert-status [alert]="store.activeAlert()" (onCancelAlert)="handleCancelAlert()"></app-active-alert-status>
+    <app-active-alert-status
+      [alert]="store.activeAlert()"
+      (onCancelAlert)="handleCancelAlert()"
+    ></app-active-alert-status>
   }
 
   @if (store.dashboardState() === 'canceled') {
     <div class="canceled-view-container">
       <div class="canceled-banner">
         <span class="check-icon">✓</span>
-        Alerta cancelada — Cancelación registrada — {{ store.lastCanceledTime() }}
+        {{ 'PANIC_UI.ALERT_CANCELLED_CANCELLATION_RECORDED' | translate }}
+        {{ store.lastCanceledTime() }}
       </div>
 
       <div class="dashboard-layout">
         <div class="left-column">
           <div class="canceled-panel">
             <div class="dark-circle"></div>
-            <h2 class="canceled-title">ALARMA CANCELADA</h2>
-            <p class="canceled-subtitle">{{ store.lastCanceledTime() }} — Cancelación registrada</p>
+            <h2 class="canceled-title">{{ 'PANIC_UI.ALERT_CANCELLED' | translate }}</h2>
+            <p class="canceled-subtitle">
+              {{ store.lastCanceledTime() }} {{ 'PANIC_UI.CANCELLATION_RECORDED' | translate }}
+            </p>
 
             <div class="notifications-box">
-              <h4 class="box-header">ESTADO DE CANCELACIÓN</h4>
+              <h4 class="box-header">{{ 'PANIC_UI.CANCELLATION_STATUS' | translate }}</h4>
               <ul class="notifications-list">
-                <li>Cancelación guardada en el historial</li>
+                <li>{{ 'PANIC_UI.CANCELLATION_SAVED_TO_HISTORY' | translate }}</li>
 
-
-                <li>Registrada como Cancelada en historial</li>
+                <li>{{ 'PANIC_UI.RECORDED_AS_CANCELLED_IN_HISTORY' | translate }}</li>
               </ul>
             </div>
 
-            <button class="btn-return" (click)="returnToDashboard()">Volver al inicio</button>
+            <button class="btn-return" (click)="returnToDashboard()">
+              {{ 'PANIC_UI.RETURN_TO_OVERVIEW' | translate }}
+            </button>
           </div>
         </div>
 
         <div class="right-column">
           <div class="history-section history-full">
-            <div class="section-header">VISTA PREVIA — HISTORIAL</div>
+            <div class="section-header">{{ 'PANIC_UI.PREVIEW_HISTORY' | translate }}</div>
             <app-alert-history-list [alerts]="store.alertHistory()"></app-alert-history-list>
           </div>
         </div>
@@ -146,15 +189,20 @@
 @if (store.dashboardState() === 'idle' && store.permissionState() === 'pending') {
   <app-location-permission-modal
     [modalState]="'request'"
-    (onDecision)="handlePermissionDecision($event)">
+    (onDecision)="handlePermissionDecision($event)"
+  >
   </app-location-permission-modal>
 }
 
 @if (store.dashboardState() === 'idle' && store.permissionState() === 'denied') {
   <section>
-    <h2>Ubicación pendiente</h2>
-    <p>Para crear una nueva alerta, permite la ubicación. Puedes consultar tu historial sin activarla.</p>
-    <button (click)="handlePermissionDecision(true)">Volver a solicitar ubicación</button>
+    <h2>{{ 'PANIC_UI.LOCATION_PENDING' | translate }}</h2>
+    <p>
+      {{ 'PANIC_UI.ALLOW_LOCATION_ACCESS_TO_CREATE_A_NEW_ALERT_YOU' | translate }}
+    </p>
+    <button (click)="handlePermissionDecision(true)">
+      {{ 'PANIC_UI.REQUEST_LOCATION_AGAIN' | translate }}
+    </button>
     <app-alert-history-list [alerts]="store.alertHistory()"></app-alert-history-list>
   </section>
 }

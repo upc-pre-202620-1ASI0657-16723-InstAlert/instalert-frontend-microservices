@@ -1,3 +1,5 @@
+import { panicLabel } from '../../panic-i18n';
+import { incidentType, incidentStatus } from '../../../../shared/presentation/maps/map-i18n';
 import { Component, inject, OnInit, effect } from '@angular/core';
 import { PanicButtonStore } from '../../../application/state/panic-button.store';
 import { LocationPermissionModal } from '../../components/location-permission-modal/location-permission-modal';
@@ -8,6 +10,7 @@ import { AlertHistoryListComponent } from '../../components/alert-history-list/a
 import { EmergencyMapComponent } from '../../components/emergency-map/emergency-map';
 import { ReporteService } from '../../../../shared/services/reporte.service';
 import { AuthApi } from '../../../../account/infrastructure/auth-api';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { NgClass } from '@angular/common';
 
 @Component({
@@ -21,11 +24,25 @@ import { NgClass } from '@angular/common';
     AlertHistoryListComponent,
     EmergencyMapComponent,
     NgClass,
+    TranslateModule,
   ],
   templateUrl: './emergencies-view.html',
   styleUrl: './emergencies-view.css',
 })
 export class EmergenciesViewComponent implements OnInit {
+  private translate = inject(TranslateService);
+  label(value: string) {
+    return panicLabel(this.translate, value);
+  }
+  incidentTitle(value: string) {
+    return incidentType(this.translate, value);
+  }
+  incidentState(value: string) {
+    return incidentStatus(this.translate, value);
+  }
+  incidentLocation(inc: any) {
+    return `${inc.address || ''} • ${inc.distance || this.translate.instant('PANIC_UI.DISTANCE_UNKNOWN')} • ${this.formatTimeAgo(inc.date)}`;
+  }
   public store = inject(PanicButtonStore);
   private reporteService = inject(ReporteService);
   private authApi = inject(AuthApi);
@@ -35,7 +52,15 @@ export class EmergenciesViewComponent implements OnInit {
   public totalUsers = 0;
   public totalActiveAlertsCount = 0;
   public gpsPrecision = '0';
-  public avgResponseTime = 'Sin medición';
+  get latestAlertTime(): string {
+    const timestamps = this.store.alertHistory()
+      .map(alert => alert.createdAt ? Date.parse(alert.createdAt) : NaN)
+      .filter(Number.isFinite);
+    if (!timestamps.length) return this.translate.instant('PANIC_UI.NO_ALERTS');
+    const locale = (this.translate.getCurrentLang() || this.translate.getFallbackLang() || 'en').startsWith('es') ? 'es-PE' : 'en-US';
+    return new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeStyle: 'short' })
+      .format(new Date(Math.max(...timestamps)));
+  }
 
   constructor() {
     effect(() => {
@@ -64,9 +89,7 @@ export class EmergenciesViewComponent implements OnInit {
     try {
       await this.store.requestLocation();
     } catch (error) {
-      this.store.error.set(
-        error instanceof Error ? error.message : 'No se pudo obtener la ubicación.',
-      );
+      this.store.error.set('PANIC_UI.LOCATION_ERROR');
     } finally {
       this.isFetchingLocation = false;
     }
@@ -110,7 +133,7 @@ export class EmergenciesViewComponent implements OnInit {
         const myLoc = this.store.currentLocation();
         const incLat = r.latitude || r.coords?.[0];
         const incLng = r.longitude || r.coords?.[1];
-        let distanceStr = 'Distancia desconocida';
+        let distanceStr = '';
 
         if (myLoc && incLat && incLng) {
           const distKm = this.getDistanceFromLatLonInKm(
@@ -119,15 +142,17 @@ export class EmergenciesViewComponent implements OnInit {
             incLat,
             incLng,
           );
-          distanceStr = distKm < 1 ? `A ${Math.floor(distKm * 1000)}m` : `A ${distKm.toFixed(1)}km`;
+          distanceStr = distKm < 1 ? `${Math.floor(distKm * 1000)} m` : `${distKm.toFixed(1)} km`;
         }
 
         return {
           id: r.id,
           title: r.type || r.tipo,
-          locationStr: `${r.address || r.direccion} • ${distanceStr} • ${this.formatTimeAgo(r.timeReported || r.tiempo)}`,
+          address: r.address || r.direccion,
+          distance: distanceStr,
+          date: r.timeReported || r.tiempo,
           severityClass: this.mapSeverityToClass(r.severity || r.nivelRiesgo),
-          statusText: r.statusText || 'En Curso',
+          statusText: r.status || r.statusText || 'ACTIVE',
         };
       });
 
@@ -147,14 +172,14 @@ export class EmergenciesViewComponent implements OnInit {
   }
 
   private formatTimeAgo(dateString: string): string {
-    if (!dateString) return 'Hace instantes';
+    if (!dateString) return this.translate.instant('PANIC_UI.JUST_NOW');
     const past = new Date(dateString).getTime();
-    if (isNaN(past)) return 'Hace instantes';
+    if (isNaN(past)) return this.translate.instant('PANIC_UI.JUST_NOW');
 
     const diffMin = Math.floor((Date.now() - past) / 60000);
-    if (diffMin < 1) return 'Hace menos de 1 min';
-    if (diffMin < 60) return `Hace ${diffMin} min`;
-    return `Hace ${Math.floor(diffMin / 60)} horas`;
+    if (diffMin < 1) return this.translate.instant('PANIC_UI.JUST_NOW');
+    if (diffMin < 60) return this.translate.instant('PANIC_UI.MINUTES', { count: diffMin });
+    return this.translate.instant('PANIC_UI.HOURS', { count: Math.floor(diffMin / 60) });
   }
 
   private mapSeverityToClass(severity: string) {

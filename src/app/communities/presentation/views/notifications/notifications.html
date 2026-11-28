@@ -1,0 +1,238 @@
+<div class="contacts-page">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">{{ 'CONTACTS_UI.EYEBROW' | translate }}</p>
+      <h1>{{ 'CONTACTS_UI.TITLE' | translate }}</h1>
+      <p>{{ 'CONTACTS_UI.INTRO' | translate }}</p>
+    </div>
+  </header>
+
+  @if (error()) {
+    <div class="feedback" role="alert">{{ error() | translate }}</div>
+  }
+
+  <section class="panel directory-panel" aria-labelledby="registered-heading">
+    <div class="section-heading">
+      <div class="heading-with-icon">
+        <span class="section-icon" aria-hidden="true"
+          ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <circle cx="9" cy="8" r="3" />
+            <path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6M21 20v-2a6 6 0 0 0-4-5.65" /></svg
+        ></span>
+        <div>
+          <h2 id="registered-heading">
+            {{ 'CONTACTS_UI.REGISTERED' | translate }}
+            <span class="count">{{ directory().length }}</span>
+          </h2>
+          <p>{{ 'CONTACTS_UI.DIRECTORY_HELP' | translate }}</p>
+        </div>
+      </div>
+      <label class="search"
+        ><svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+        >
+          <circle cx="10.5" cy="10.5" r="6.5" />
+          <path d="m16 16 4 4" /></svg
+        ><input
+          type="search"
+          [attr.aria-label]="'CONTACTS_UI.SEARCH_LABEL' | translate"
+          [placeholder]="'CONTACTS_UI.SEARCH' | translate"
+          [(ngModel)]="search"
+      /></label>
+    </div>
+
+    @if (loadingDirectory()) {
+      <div class="empty-state" role="status">{{ 'CONTACTS_UI.LOADING' | translate }}</div>
+    } @else if (directoryError()) {
+      <div class="feedback" role="alert">{{ directoryError() | translate }}</div>
+    } @else {
+      <div class="people-grid">
+        @for (person of visibleDirectory(); track person.accountId) {
+          <article class="person-card">
+            <div class="person-identity">
+              <span class="avatar" aria-hidden="true">{{ initials(person.name) }}</span>
+              <div class="person-name">
+                <h3>{{ person.name }}</h3>
+                <p>{{ 'CONTACTS_UI.REGISTERED_USER' | translate }}</p>
+              </div>
+            </div>
+            @if (link(person.accountId); as contact) {
+              <span
+                class="relationship"
+                [class.accepted]="contact.status === 'ACCEPTED'"
+                [class.pending]="contact.status === 'PENDING'"
+                ><span class="status-dot" aria-hidden="true"></span
+                >{{ status(contact) | translate }}</span
+              >
+              <div class="person-actions">
+                @if (contact.status === 'PENDING' && contact.recipient === me()) {
+                  <button class="button primary" (click)="accept(contact.id)" [disabled]="busy()">
+                    {{ 'CONTACTS_UI.ACCEPT' | translate }}
+                  </button>
+                  <button class="button subtle" (click)="reject(contact.id)" [disabled]="busy()">
+                    {{ 'CONTACTS_UI.REJECT' | translate }}
+                  </button>
+                } @else if (contact.status === 'ACCEPTED') {
+                  <button class="button subtle" (click)="revoke(contact.id)" [disabled]="busy()">
+                    {{ 'CONTACTS_UI.REVOKE' | translate }}
+                  </button>
+                } @else if (contact.status === 'PENDING') {
+                  <button class="button subtle" (click)="revoke(contact.id)" [disabled]="busy()">
+                    {{ 'CONTACTS_UI.CANCEL_INVITATION' | translate }}
+                  </button>
+                }
+              </div>
+            } @else {
+              <span class="relationship"
+                ><span class="status-dot" aria-hidden="true"></span
+                >{{ 'CONTACTS_UI.NOT_CONTACTS' | translate }}</span
+              >
+              <div class="person-actions">
+                <button
+                  class="button invite"
+                  (click)="invite(person.accountId)"
+                  [disabled]="busy()"
+                >
+                  <span aria-hidden="true">+</span> {{ 'CONTACTS_UI.INVITE' | translate }}
+                </button>
+              </div>
+            }
+          </article>
+        } @empty {
+          <div class="empty-state grid-empty">
+            <h3>{{ (search ? 'CONTACTS_UI.NO_MATCHES' : 'CONTACTS_UI.NO_USERS') | translate }}</h3>
+            <p>
+              {{
+                (search ? 'CONTACTS_UI.SEARCH_HELP' : 'CONTACTS_UI.EMPTY_DIRECTORY_HELP')
+                  | translate
+              }}
+            </p>
+          </div>
+        }
+      </div>
+      <p class="consent-note">
+        <span aria-hidden="true">ⓘ</span> {{ 'CONTACTS_UI.CONSENT' | translate }}
+      </p>
+    }
+  </section>
+
+  <section class="panel notices-panel" aria-labelledby="emergency-heading">
+    <div class="section-heading notices-heading">
+      <div class="heading-with-icon">
+        <span class="section-icon" aria-hidden="true"
+          ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg
+        ></span>
+        <div>
+          <h2 id="emergency-heading">{{ 'CONTACTS_UI.EMERGENCY_TITLE' | translate }}</h2>
+          <p>{{ 'CONTACTS_UI.INBOX_HELP' | translate }}</p>
+        </div>
+      </div>
+      <span class="refresh-note"
+        ><span class="status-dot" aria-hidden="true"></span
+        >{{ 'CONTACTS_UI.REFRESH' | translate }}</span
+      >
+    </div>
+
+    <label class="preference"
+      ><span
+        ><strong>{{ 'CONTACTS_UI.RECEIVE' | translate }}</strong
+        ><span class="preference-help">{{ 'CONTACTS_UI.PREFERENCE_HELP' | translate }}</span></span
+      ><input
+        type="checkbox"
+        role="switch"
+        [ngModel]="enabled()"
+        (ngModelChange)="preference($event)"
+    /></label>
+
+    <div class="inbox-heading">
+      <h3>{{ 'CONTACTS_UI.RECEIVED' | translate }}</h3>
+      <span>{{ 'CONTACTS_UI.PAGE_COUNT' | translate: { count: notices().length } }}</span>
+    </div>
+    <div class="notice-list">
+      @for (n of notices(); track n.id) {
+        <article
+          class="notice-card"
+          [class.unread]="!n.read_at"
+          [class.cancelled]="n.event_type === 'EmergencyAlertCancelled'"
+        >
+          <div class="notice-title">
+            <h4>
+              {{
+                (n.event_type === 'EmergencyAlertCreated'
+                  ? 'CONTACTS_UI.ALERT_CREATED'
+                  : 'CONTACTS_UI.ALERT_CANCELLED'
+                ) | translate
+              }}
+            </h4>
+            <span class="notice-badge">{{
+              (n.read_at ? 'CONTACTS_UI.READ' : 'CONTACTS_UI.NEW') | translate
+            }}</span>
+          </div>
+          <p class="notice-sender">
+            {{ name(payload(n).accountId) }}
+            <span>· {{ date(n.received_at) }}</span>
+          </p>
+          <dl>
+            <div>
+              <dt>{{ 'CONTACTS_UI.STATUS' | translate }}</dt>
+              <dd>
+                {{
+                  (payload(n).status === 'ACTIVE'
+                    ? 'CONTACTS_UI.ACTIVE'
+                    : payload(n).status === 'CANCELLED'
+                      ? 'CONTACTS_UI.CANCELLED'
+                      : payload(n).status
+                  ) | translate
+                }}
+              </dd>
+            </div>
+            <div>
+              <dt>{{ 'CONTACTS_UI.ALERT_TYPE' | translate }}</dt>
+              <dd>{{ alertType(payload(n).type) }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'CONTACTS_UI.LOCATION' | translate }}</dt>
+              <dd>{{ payload(n).latitude }}, {{ payload(n).longitude }}</dd>
+            </div>
+          </dl>
+          <div class="notice-footer">
+            <span class="alert-reference"
+              >{{ 'CONTACTS_UI.ALERT_ID' | translate }}: {{ payload(n).id }}</span
+            >
+            @if (!n.read_at) {
+              <button class="button subtle" (click)="read(n.id)" [disabled]="busy()">
+                {{ 'CONTACTS_UI.MARK_READ' | translate }}
+              </button>
+            }
+          </div>
+        </article>
+      } @empty {
+        <div class="empty-state inbox-empty">
+          <span class="empty-icon" aria-hidden="true"
+            ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path
+                d="m4 4 16 16M9 3a6 6 0 0 1 9 5c0 3 .5 5 2 7M6 6c-1 1-1 2-1 4 0 4-2 5-2 7h14M10 21h4"
+              /></svg
+          ></span>
+          <h3>{{ 'CONTACTS_UI.CALM' | translate }}</h3>
+          <p>
+            {{ 'CONTACTS_UI.EMPTY_INBOX' | translate }}
+          </p>
+        </div>
+      }
+    </div>
+    <nav class="pagination" [attr.aria-label]="'CONTACTS_UI.PAGINATION' | translate">
+      <button class="button subtle" (click)="previous()" [disabled]="page === 0">
+        ← {{ 'CONTACTS_UI.PREVIOUS' | translate }}</button
+      ><span>{{ 'CONTACTS_UI.PAGE' | translate: { page: page + 1 } }}</span
+      ><button class="button subtle" (click)="next()" [disabled]="notices().length < 50">
+        {{ 'CONTACTS_UI.NEXT' | translate }} →
+      </button>
+    </nav>
+  </section>
+</div>

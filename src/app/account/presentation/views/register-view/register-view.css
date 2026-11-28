@@ -188,3 +188,6 @@ button:active { transform: scale(0.98); }
   font-size: 13px;
   margin-bottom: 12px;
 }
+
+.right-panel { position: relative; }
+.right-panel > app-language-switcher { position: absolute; top: 20px; right: 24px; }

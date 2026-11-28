@@ -1,0 +1,46 @@
+.location-feedback {
+  margin: 10px 0 0;
+  padding: 11px 13px;
+  border: 1px solid #00d99135;
+  border-radius: 7px;
+  background: #00d9910a;
+  color: #a8d5c7;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.location-feedback.location-warning {
+  color: #e5c68c;
+  background: #e5a9330c;
+  border-color: #c68d3438;
+}
+.error-feedback {
+  margin: 0 0 16px;
+  color: #ffb4b4;
+  background: #ef444413;
+  border-color: #ef444440;
+}
+.reference-label {
+  display: block;
+  margin-top: 15px;
+}
+.reference-help {
+  margin: 7px 0 0;
+  font-size: 11px;
+  line-height: 1.7;
+  color: #8b98ac;
+}
+.map-container-wrapper.submitting {
+  pointer-events: none;
+  opacity: 0.7;
+}
+.btn-outline-map:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.selected-file { display: grid; gap: 8px; margin-top: 16px; padding: 14px; border: 1px solid #343941; border-radius: 8px; color: #e7ebf0; background: #14181d; overflow-wrap: anywhere; }
+.selected-file small { color: #9ca8b9; }
+
+.upload-dropzone p { color: #eef0f4; }
+.upload-dropzone .upload-hint { color: #9ca8b9; }
+.location-badge { color: #eef0f4; }

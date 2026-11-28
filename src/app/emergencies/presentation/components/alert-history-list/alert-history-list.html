@@ -1,25 +1,33 @@
 <table class="history-table">
   <thead>
-  <tr>
-    <th>Tipo de Incidente</th>
-    <th>Ubicación</th>
-    <th>Hora</th>
-    <th>Estado</th>
-    <th>Acción</th>
-  </tr>
+    <tr>
+      <th>{{ 'PANIC_UI.ALERT_TYPE' | translate }}</th>
+      <th>{{ 'PANIC_UI.LOCATION' | translate }}</th>
+      <th>{{ 'PANIC_UI.TIME_LABEL' | translate }}</th>
+      <th>{{ 'PANIC_UI.STATUS' | translate }}</th>
+      <th>{{ 'PANIC_UI.ACTION' | translate }}</th>
+    </tr>
   </thead>
   <tbody>
     @for (item of alerts(); track item.id) {
       <tr>
-        <td>{{ item.type }}</td>
-        <td>{{ item.location }}</td>
-        <td>{{ item.time }}</td>
-        <td><span class="badge" [class]="item.statusClass">{{ item.status }}</span></td>
+        <td>{{ label(item.type) }}</td>
+        <td>{{ label(item.location) }}</td>
+        <td>{{ date(item) }}</td>
+        <td>
+          <span class="badge" [class]="item.statusClass">{{ label(item.status) }}</span>
+        </td>
         <td>
           @if (item.status === 'Activa') {
-            <button class="btn-cancel-small" (click)="cancelar(item)">Cancelar</button>
+            <button class="btn-cancel-small" (click)="cancelar(item)">
+              {{ 'PANIC_UI.CANCEL' | translate }}
+            </button>
           }
         </td>
+      </tr>
+    } @empty {
+      <tr>
+        <td colspan="5">{{ 'PANIC_UI.EMPTY_HISTORY' | translate }}</td>
       </tr>
     }
   </tbody>

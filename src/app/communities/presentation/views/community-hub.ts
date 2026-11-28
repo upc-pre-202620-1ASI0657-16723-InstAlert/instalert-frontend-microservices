@@ -1,72 +1,288 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, computed, inject, signal, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { DatePipe, JsonPipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { UserStore } from '../../../account/application/user-store';
 
+interface Community {
+  id: number;
+  name: string;
+  description: string | null;
+  isPrivate: boolean;
+  ownerId: number;
+  member: boolean;
+}
+interface SupportRequest {
+  id: string;
+  description: string;
+  status: string;
+  account_id: string;
+  created_at: string;
+}
+interface DirectoryEntry {
+  accountId: string;
+  name: string;
+}
+interface MonitoringGrant {
+  id: string;
+  owner_account_id: string;
+  recipient_account_id: string;
+  expires_at: string;
+  revoked: number | boolean;
+}
+interface MonitoredAlert {
+  id: string;
+  type: string;
+  status: string;
+  latitude: number;
+  longitude: number;
+  createdAt: string;
+}
+
 @Component({
   standalone: true,
-  imports: [FormsModule, DatePipe, JsonPipe, RouterLink],
-  template: `
-    <h1>Comunidades</h1>
-    <p><a routerLink="/app/avisos">Contactos de confianza y avisos recibidos</a></p>
-    @if(error()){<p role="alert">{{error()}}</p>}
-    <h2>Crear comunidad</h2>
-    <label>Nombre <input [(ngModel)]="name" maxlength="100"></label>
-    <label>Descripción <input [(ngModel)]="description" maxlength="255"></label>
-    <label><input type="checkbox" [(ngModel)]="privateGroup"> Privada (visible para su propietario)</label>
-    <button (click)="create()" [disabled]="!name.trim()">Crear</button>
-    @for(c of communities();track c.id){
-      <article>
-        <h3>{{c.name}}</h3><p>{{c.description}}</p><p>{{c.isPrivate?'Privada':'Pública'}}</p>
-        @if(c.ownerId===user.user()?.id){<button (click)="remove(c.id)">Eliminar comunidad</button>}
-        @if(!c.member && !c.isPrivate){<button (click)="join(c.id)">Unirme</button>}
-        @if(c.member || c.ownerId===user.user()?.id){
-          <button (click)="select(c.id)">Ver solicitudes de apoyo</button>
-          @if(c.ownerId!==user.user()?.id){<button (click)="leave(c.id)">Salir</button>}
-        }
-      </article>
-    }
-    @if(selected){
-      <h2>Apoyo en la comunidad {{selected}}</h2>
-      <p>Las solicitudes se comparten con miembros de esta comunidad.</p>
-      <input aria-label="Solicitud de apoyo" [(ngModel)]="supportText" maxlength="1000">
-      <button (click)="support()" [disabled]="!supportText.trim()">Solicitar apoyo</button>
-      @for(r of requests();track r.id){<article><p>{{r.description}} — {{r.status}}</p><button (click)="resolve(r.id)" [disabled]="r.status!=='ACTIVE'">Resolver</button></article>}
-    }
-    <h2>Permisos de monitoreo</h2>
-    <p>Comparte tus alertas activas durante una hora con un contacto aceptado. No habilita rastreo GPS continuo.</p>
-    <label>Contacto <select [(ngModel)]="target"><option value="">Seleccionar</option>@for(p of directory();track p.accountId){<option [value]="p.accountId">{{p.name}}</option>}</select></label>
-    <button (click)="grant()" [disabled]="!target">Autorizar mis alertas por una hora</button>
-    @for(g of grants();track g.id){
-      <article><p>{{person(g.owner_account_id)}} → {{person(g.recipient_account_id)}}. Hasta {{g.expires_at | date:'short'}}</p>
-      @if(g.owner_account_id===user.user()?.accountId && !g.revoked){<button (click)="revoke(g.id)">Revocar permiso</button>}
-      @if(g.recipient_account_id===user.user()?.accountId && !g.revoked){<button (click)="monitor(g.owner_account_id)">Consultar alertas autorizadas</button>}</article>
-    }
-    @if(monitoring()!==null){<h3>Alertas activas autorizadas</h3><pre>{{monitoring() | json}}</pre>}
-  `,
-  styles: [`:host{display:block;max-width:1000px;margin:auto;padding:24px;background:white;color:#17212b;border-radius:12px}label{display:block;margin:12px 0}input,select,button{padding:8px;margin:4px}article{border:1px solid #ddd;border-radius:8px;padding:12px;margin:12px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere}[role=alert]{color:#a00}`],
+  imports: [FormsModule, RouterLink, TranslateModule],
+  templateUrl: './community-hub.html',
+  styleUrl: './community-hub.css',
 })
 export class CommunityHub implements OnInit {
-  private http=inject(HttpClient); user=inject(UserStore);
-  private base=environment.serverBaseUrl+environment.apiBasePath;
-  communities=signal<any[]>([]);requests=signal<any[]>([]);grants=signal<any[]>([]);directory=signal<any[]>([]);
-  monitoring=signal<unknown|null>(null);error=signal('');name='';description='';privateGroup=false;selected=0;supportText='';target='';
-  ngOnInit(){this.refresh();this.http.get<any[]>(this.base+'/account/directory').subscribe({next:v=>this.directory.set(v.filter(p=>p.accountId!==this.user.user()?.accountId)),error:()=>this.fail()});}
-  person(id:string){return id===this.user.user()?.accountId?'Tú':this.directory().find(p=>p.accountId===id)?.name??id;}
-  fail(){this.error.set('No se pudo completar la operación. Comprueba tu sesión, vínculo, permisos y vigencia.');this.monitoring.set(null);}
-  refresh(){this.http.get<any[]>(this.base+'/communities').subscribe({next:v=>this.communities.set(v),error:()=>this.fail()});this.http.get<any[]>(this.base+'/communities/monitoring-grants').subscribe({next:v=>this.grants.set(v),error:()=>this.fail()});}
-  private action(req:import('rxjs').Observable<unknown>,next?:()=>void){req.subscribe({next:()=>{this.error.set('');next?.();this.refresh();},error:()=>this.fail()});}
-  create(){this.action(this.http.post(this.base+'/communities',{name:this.name,description:this.description,isPrivate:this.privateGroup}),()=>{this.name='';this.description='';});}
-  remove(id:number){if(confirm('¿Eliminar esta comunidad y sus solicitudes de apoyo?'))this.action(this.http.delete(this.base+'/communities/'+id),()=>{if(this.selected===id){this.selected=0;this.requests.set([]);}});}
-  join(id:number){this.action(this.http.post(this.base+'/communities/'+id+'/members/me',{}));}
-  leave(id:number){this.action(this.http.delete(this.base+'/communities/'+id+'/members/me'),()=>{this.selected=0;this.requests.set([]);});}
-  select(id:number){this.selected=id;this.http.get<any[]>(this.base+'/communities/'+id+'/support-requests').subscribe({next:v=>this.requests.set(v),error:()=>this.fail()});}
-  support(){this.action(this.http.post(this.base+'/communities/'+this.selected+'/support-requests',{description:this.supportText}),()=>{this.supportText='';this.select(this.selected);});}
-  resolve(id:string){this.action(this.http.put(this.base+'/communities/'+this.selected+'/support-requests/'+id+'/resolve',{}),()=>this.select(this.selected));}
-  grant(){this.action(this.http.post(this.base+'/communities/monitoring-grants',{accountId:this.target,scope:'EMERGENCY_STATUS',expiresAt:new Date(Date.now()+3600000).toISOString()}));}
-  revoke(id:string){this.action(this.http.delete(this.base+'/communities/monitoring-grants/'+id),()=>this.monitoring.set(null));}
-  monitor(id:string){this.monitoring.set(null);this.http.get<unknown>(this.base+'/communities/monitoring/'+id).subscribe({next:v=>{this.error.set('');this.monitoring.set(v);},error:()=>this.fail()});}
+  private http = inject(HttpClient);
+  private translate = inject(TranslateService);
+  user = inject(UserStore);
+  private base = environment.serverBaseUrl + environment.apiBasePath;
+  communities = signal<Community[]>([]);
+  requests = signal<SupportRequest[]>([]);
+  grants = signal<MonitoringGrant[]>([]);
+  directory = signal<DirectoryEntry[]>([]);
+  monitoring = signal<MonitoredAlert[] | null>(null);
+  monitoredOwner = signal('');
+  error = signal('');
+  loading = signal(true);
+  listFailed = signal(false);
+  loadingRequests = signal(false);
+  loadingMonitoring = signal(false);
+  busy = signal(false);
+  name = '';
+  description = '';
+  privateGroup = false;
+  selected = 0;
+  supportText = '';
+  target = '';
+  search = '';
+  ownedCount = computed(() => this.communities().filter((c) => this.isOwner(c)).length);
+  joinedCount = computed(
+    () => this.communities().filter((c) => c.member || this.isOwner(c)).length,
+  );
+  get selectedCommunity() {
+    return this.communities().find((c) => c.id === this.selected);
+  }
+  get filteredCommunities() {
+    const query = this.search.trim().toLocaleLowerCase();
+    return this.communities().filter((c) => c.name.toLocaleLowerCase().includes(query));
+  }
+  ngOnInit() {
+    this.refresh();
+    this.http
+      .get<DirectoryEntry[]>(this.base + '/account/directory')
+      .subscribe({
+        next: (v) =>
+          this.directory.set(v.filter((p) => p.accountId !== this.user.user()?.accountId)),
+        error: () => this.fail(),
+      });
+  }
+  isOwner(c: Community) {
+    return c.ownerId === this.user.user()?.id;
+  }
+  initials(value: string) {
+    return (
+      value
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((part) => part[0])
+        .join('')
+        .toLocaleUpperCase() || 'C'
+    );
+  }
+  person(id: string) {
+    return id === this.user.user()?.accountId
+      ? this.translate.instant('COMMUNITY.YOU')
+      : (this.directory().find((p) => p.accountId === id)?.name ?? id);
+  }
+  alertType(value: string) {
+    return ['PANIC', 'Botón de pánico (Emergencia)'].includes(value) ? this.translate.instant('CONTACTS_UI.PANIC_TYPE') : value;
+  }
+  date(value: string) {
+    const date = new Date(value);
+    if (!Number.isFinite(date.getTime())) return '—';
+    return new Intl.DateTimeFormat(
+      (this.translate.getCurrentLang() || this.translate.getFallbackLang() || 'en').startsWith('es')
+        ? 'es-PE'
+        : 'en-US',
+      { dateStyle: 'medium', timeStyle: 'short' },
+    ).format(date);
+  }
+  grantStatus(g: MonitoringGrant) {
+    return g.revoked ? 'REVOKED' : Date.parse(g.expires_at) <= Date.now() ? 'EXPIRED' : 'ACTIVE';
+  }
+  canResolve(r: SupportRequest) {
+    return (
+      r.status === 'ACTIVE' &&
+      ((this.selectedCommunity && this.isOwner(this.selectedCommunity)) ||
+        r.account_id === this.user.user()?.accountId)
+    );
+  }
+  fail() {
+    this.error.set('COMMUNITY.OPERATION_ERROR');
+    this.monitoring.set(null);
+  }
+  refresh() {
+    this.loading.set(true);
+    this.listFailed.set(false);
+    this.http.get<Community[]>(this.base + '/communities').subscribe({
+      next: (v) => {
+        this.communities.set(v);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.loading.set(false);
+        this.listFailed.set(true);
+        this.fail();
+      },
+    });
+    this.http
+      .get<MonitoringGrant[]>(this.base + '/communities/monitoring-grants')
+      .subscribe({ next: (v) => this.grants.set(v), error: () => this.fail() });
+  }
+  private action(req: Observable<unknown>, next?: () => void) {
+    if (this.busy()) return;
+    this.busy.set(true);
+    req.subscribe({
+      next: () => {
+        this.busy.set(false);
+        this.error.set('');
+        next?.();
+        this.refresh();
+      },
+      error: () => {
+        this.busy.set(false);
+        this.fail();
+      },
+    });
+  }
+  create() {
+    if (!this.name.trim()) return;
+    this.action(
+      this.http.post(this.base + '/communities', {
+        name: this.name.trim(),
+        description: this.description,
+        isPrivate: this.privateGroup,
+      }),
+      () => {
+        this.name = '';
+        this.description = '';
+        this.privateGroup = false;
+      },
+    );
+  }
+  remove(id: number) {
+    const community = this.communities().find((c) => c.id === id);
+    if (
+      confirm(this.translate.instant('COMMUNITY.DELETE_CONFIRM', { name: community?.name ?? id }))
+    )
+      this.action(this.http.delete(this.base + '/communities/' + id), () => {
+        if (this.selected === id) this.closeSupport();
+      });
+  }
+  join(id: number) {
+    this.action(this.http.post(this.base + '/communities/' + id + '/members/me', {}));
+  }
+  leave(id: number) {
+    this.action(this.http.delete(this.base + '/communities/' + id + '/members/me'), () =>
+      this.closeSupport(),
+    );
+  }
+  closeSupport() {
+    this.selected = 0;
+    this.requests.set([]);
+    this.supportText = '';
+  }
+  select(id: number) {
+    this.selected = id;
+    this.requests.set([]);
+    this.loadingRequests.set(true);
+    this.http
+      .get<SupportRequest[]>(this.base + '/communities/' + id + '/support-requests')
+      .subscribe({
+        next: (v) => {
+          if (this.selected === id) {
+            this.requests.set(v);
+            this.loadingRequests.set(false);
+          }
+        },
+        error: () => {
+          if (this.selected === id) {
+            this.loadingRequests.set(false);
+            this.fail();
+          }
+        },
+      });
+  }
+  support() {
+    if (!this.supportText.trim() || !this.selected) return;
+    const selected = this.selected;
+    this.action(
+      this.http.post(this.base + '/communities/' + selected + '/support-requests', {
+        description: this.supportText.trim(),
+      }),
+      () => {
+        this.supportText = '';
+        this.select(selected);
+      },
+    );
+  }
+  resolve(id: string) {
+    const selected = this.selected;
+    this.action(
+      this.http.put(
+        this.base + '/communities/' + selected + '/support-requests/' + id + '/resolve',
+        {},
+      ),
+      () => this.select(selected),
+    );
+  }
+  grant() {
+    if (!this.target) return;
+    this.action(
+      this.http.post(this.base + '/communities/monitoring-grants', {
+        accountId: this.target,
+        scope: 'EMERGENCY_STATUS',
+        expiresAt: new Date(Date.now() + 3600000).toISOString(),
+      }),
+    );
+  }
+  revoke(id: string) {
+    this.action(this.http.delete(this.base + '/communities/monitoring-grants/' + id), () =>
+      this.monitoring.set(null),
+    );
+  }
+  monitor(id: string) {
+    this.monitoring.set(null);
+    this.monitoredOwner.set(id);
+    this.loadingMonitoring.set(true);
+    this.http.get<MonitoredAlert[]>(this.base + '/communities/monitoring/' + id).subscribe({
+      next: (v) => {
+        this.loadingMonitoring.set(false);
+        this.error.set('');
+        this.monitoring.set(v);
+      },
+      error: () => {
+        this.loadingMonitoring.set(false);
+        this.fail();
+      },
+    });
+  }
 }

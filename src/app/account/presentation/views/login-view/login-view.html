@@ -1,42 +1,46 @@
 <div class="login-page">
   <div class="login-container">
-
     <div class="left-panel">
       <div class="brand">
         <span class="shield">!</span>
         <h1>InstAlert</h1>
       </div>
-      <p class="tagline">Tu seguridad, nuestra prioridad.</p>
+      <p class="tagline">{{ 'APP_UI.YOUR_SAFETY_OUR_PRIORITY' | translate }}</p>
       <div class="decorative-circle c1"></div>
       <div class="decorative-circle c2"></div>
     </div>
 
     <div class="right-panel">
+      <app-language-switcher></app-language-switcher>
       <div class="login-card">
-        <h2>Bienvenido de vuelta</h2>
-        <p class="subtitle">Inicia sesión para continuar</p>
+        <h2>{{ 'APP_UI.WELCOME_BACK' | translate }}</h2>
+        <p class="subtitle">{{ 'APP_UI.SIGN_IN_TO_CONTINUE' | translate }}</p>
 
         <div class="input-group">
-          <label>Correo electrónico</label>
-          <input [(ngModel)]="email" type="email" placeholder="tucorreo@email.com"/>
+          <label>{{ 'APP_UI.EMAIL' | translate }}</label>
+          <input [(ngModel)]="email" type="email" placeholder="name@example.com" />
         </div>
 
         <div class="input-group">
-          <label>Contraseña</label>
-          <input [(ngModel)]="password" type="password" placeholder="••••••••"/>
+          <label>{{ 'APP_UI.PASSWORD' | translate }}</label>
+          <input [(ngModel)]="password" type="password" placeholder="••••••••" />
         </div>
 
-        <p class="error" *ngIf="error()">{{ error() }}</p>
-        <p role="status" *ngIf="success()">{{ success() }}</p>
+        <p class="error" *ngIf="error()">{{ message(error()) }}</p>
+        <p role="status" *ngIf="success()">{{ message(success()) }}</p>
 
-        <button (click)="login()" [disabled]="loading()">{{ loading() ? 'Ingresando...' : 'Iniciar sesión' }}</button>
+        <button (click)="login()" [disabled]="loading()">
+          {{ message(loading() ? 'Ingresando...' : 'Iniciar sesión') }}
+        </button>
 
         <div class="links">
-          <a>Olvidé mi contraseña</a>
-          <a (click)="goToRegister()" style="cursor:pointer">¿No tienes cuenta? <span>Regístrate</span></a>
+          <a>{{ 'APP_UI.FORGOT_PASSWORD' | translate }}</a>
+          <a (click)="goToRegister()" style="cursor: pointer"
+            >{{ 'APP_UI.DON_T_HAVE_AN_ACCOUNT' | translate }}
+            <span>{{ 'APP_UI.SIGN_UP' | translate }}</span></a
+          >
         </div>
       </div>
     </div>
-
   </div>
 </div>

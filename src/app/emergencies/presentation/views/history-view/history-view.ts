@@ -1,3 +1,4 @@
+import { TranslateModule } from '@ngx-translate/core';
 import { Component, inject, OnInit } from '@angular/core';
 import { PanicButtonStore } from '../../../application/state/panic-button.store';
 import { AlertHistoryListComponent } from '../../components/alert-history-list/alert-history-list';
@@ -5,7 +6,7 @@ import { AlertHistoryListComponent } from '../../components/alert-history-list/a
 @Component({
   selector: 'app-history-view',
   standalone: true,
-  imports: [AlertHistoryListComponent],
+  imports: [TranslateModule, AlertHistoryListComponent],
   templateUrl: './history-view.html',
   styleUrl: './history-view.css',
 })
