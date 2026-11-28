@@ -2,9 +2,9 @@
   <div class="alert-banner">
     <div class="banner-text">
       <span class="red-dot"></span>
-      ALERTA ACTIVA — Emergencia en curso
+      {{ 'PANIC_UI.ACTIVE_ALERT_EMERGENCY_IN_PROGRESS' | translate }}
     </div>
-    <div class="live-badge">EN VIVO</div>
+    <div class="live-badge">{{ 'PANIC_UI.LIVE' | translate }}</div>
   </div>
 
   <div class="alert-layout">
@@ -13,24 +13,26 @@
         <div class="green-circle"></div>
       </div>
 
-      <h2 class="status-title">ALERTA ACTIVA</h2>
-      <p class="status-subtitle">Alerta registrada correctamente</p>
+      <h2 class="status-title">{{ 'PANIC_UI.ACTIVE_ALERT' | translate }}</h2>
+      <p class="status-subtitle">{{ 'PANIC_UI.ALERT_RECORDED_SUCCESSFULLY' | translate }}</p>
       <p class="status-time">{{ currentTime }}</p>
 
       <div class="notifications-box">
-        <h4 class="box-header">ESTADO DEL AVISO</h4>
+        <h4 class="box-header">{{ 'PANIC_UI.NOTICE_STATUS' | translate }}</h4>
         <ul class="notifications-list">
-          <li>Alerta guardada en tu historial</li>
-          <li>Avisos en cola para tus contactos de confianza aceptados</li>
+          <li>{{ 'PANIC_UI.ALERT_SAVED_TO_YOUR_HISTORY' | translate }}</li>
+          <li>{{ 'PANIC_UI.NOTICES_QUEUED_FOR_YOUR_ACCEPTED_TRUSTED_CONTACTS' | translate }}</li>
         </ul>
       </div>
 
-      <button class="btn-cancel-alert" (click)="promptCancel()">Cancelar esta alerta</button>
+      <button class="btn-cancel-alert" (click)="promptCancel()">
+        {{ 'PANIC_UI.CANCEL_THIS_ALERT' | translate }}
+      </button>
     </div>
 
     <div class="right-column">
       <div class="map-panel">
-        <div class="map-badge-alert">EMERGENCIA ACTIVA</div>
+        <div class="map-badge-alert">{{ 'PANIC_UI.ACTIVE_EMERGENCY' | translate }}</div>
         <div
           id="active-alert-map"
           style="width: 100%; height: 350px; border-radius: 0 0 12px 12px"
@@ -47,26 +49,30 @@
         <div class="circle-icon-warning">⚠️</div>
       </div>
 
-      <h2 class="modal-title">¿Cancelar la alerta activa?</h2>
+      <h2 class="modal-title">{{ 'PANIC_UI.CANCEL_THE_ACTIVE_ALERT' | translate }}</h2>
 
       <p class="modal-description">
-        La alerta quedará cancelada en tu historial.<br />
-        Tus contactos aceptados pueden consultar los avisos en la bandeja de la aplicación.
+        {{ 'PANIC_UI.THE_ALERT_WILL_BE_MARKED_AS_CANCELLED_IN_YOUR' | translate }}<br />
+        {{ 'PANIC_UI.YOUR_ACCEPTED_CONTACTS_CAN_VIEW_NOTICES_IN_THE_APPLICATION' | translate }}
       </p>
 
       <div class="warning-text-box">
-        Esta accion quedara registrada en el historial.<br />
-        El uso indebido puede tener consecuencias.
+        {{ 'PANIC_UI.THIS_ACTION_WILL_BE_RECORDED_IN_HISTORY' | translate }}<br />
+        {{ 'PANIC_UI.MISUSE_MAY_HAVE_CONSEQUENCES' | translate }}
       </div>
 
       <div class="info-text-box">
-        Alerta activa desde: {{ startTimeStr }}<br />
-        Duracion actual: {{ fullDurationStr }}
+        {{ 'PANIC_UI.ALERT_ACTIVE_SINCE' | translate }} {{ startTimeStr }}<br />
+        {{ 'PANIC_UI.CURRENT_DURATION' | translate }} {{ fullDurationStr }}
       </div>
 
       <div class="action-buttons">
-        <button class="btn-keep" (click)="abortCancel()">Mantener alerta</button>
-        <button class="btn-confirm-cancel" (click)="confirmCancel()">Sí, cancelar</button>
+        <button class="btn-keep" (click)="abortCancel()">
+          {{ 'PANIC_UI.KEEP_ALERT_ACTIVE' | translate }}
+        </button>
+        <button class="btn-confirm-cancel" (click)="confirmCancel()">
+          {{ 'PANIC_UI.YES_CANCEL' | translate }}
+        </button>
       </div>
     </div>
   </div>

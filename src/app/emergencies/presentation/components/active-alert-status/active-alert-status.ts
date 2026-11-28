@@ -1,14 +1,20 @@
-import { Component, output, input, OnInit, OnDestroy, AfterViewInit } from '@angular/core';
+import { localizeMap, languageChanges } from '../../../../shared/presentation/maps/map-i18n';
+import { Subscription } from 'rxjs';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { Component, inject, output, input, OnInit, OnDestroy, AfterViewInit } from '@angular/core';
 import { AlertHistory } from '../../../domain/entities/emergency-alert.entity';
 import * as L from 'leaflet';
 @Component({
   selector: 'app-active-alert-status',
   standalone: true,
-  imports: [],
+  imports: [TranslateModule],
   templateUrl: './active-alert-status.html',
   styleUrl: './active-alert-status.css',
 })
 export class ActiveAlertStatusComponent implements OnInit, OnDestroy, AfterViewInit {
+  private translate = inject(TranslateService);
+  private mapCleanup?: () => void;
+  private languageSubscription?: Subscription;
   onCancelAlert = output<void>();
   alert = input<AlertHistory | null>(null);
   currentTime = '';
@@ -20,8 +26,13 @@ export class ActiveAlertStatusComponent implements OnInit, OnDestroy, AfterViewI
   private map?: L.Map;
   ngOnInit() {
     const created = new Date(this.alert()?.createdAt || Date.now());
-    this.currentTime = created.toLocaleString();
-    this.startTimeStr = created.toLocaleTimeString();
+    const format = () => {
+      const locale = this.translate.getCurrentLang() || this.translate.getFallbackLang() || 'en';
+      this.currentTime = created.toLocaleString(locale);
+      this.startTimeStr = created.toLocaleTimeString(locale);
+    };
+    format();
+    this.languageSubscription = languageChanges(this.translate).subscribe(format);
     const tick = () => {
       const seconds = Math.max(0, Math.floor((Date.now() - created.getTime()) / 1000));
       const minutes = Math.floor(seconds / 60);
@@ -35,17 +46,24 @@ export class ActiveAlertStatusComponent implements OnInit, OnDestroy, AfterViewI
     const a = this.alert();
     const lat = a?.latitude ?? -12.0464;
     const lon = a?.longitude ?? -77.0428;
-    this.map = L.map('active-alert-map').setView([lat, lon], 15);
+    this.map = L.map('active-alert-map', { zoomControl: false }).setView([lat, lon], 15);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '© OpenStreetMap contributors',
     }).addTo(this.map);
     if (a?.latitude !== undefined && a.longitude !== undefined) {
       L.circleMarker([lat, lon], { radius: 9, color: '#ef3b3b', fillOpacity: 0.9 })
         .addTo(this.map)
-        .bindPopup('Ubicación registrada de la alerta');
+        .bindPopup(() => {
+          const node = document.createElement('b');
+          node.textContent = this.translate.instant('PANIC_UI.ALERT_LOCATION');
+          return node;
+        });
     }
+    this.mapCleanup = localizeMap(this.map, this.translate);
   }
   ngOnDestroy() {
+    this.mapCleanup?.();
+    this.languageSubscription?.unsubscribe();
     if (this.timer) clearInterval(this.timer);
     this.map?.remove();
   }
