@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.spec.json",
+  "compilerOptions": {
+    "resolveJsonModule": true
+  },
+  "include": [
+    "src/**/*.d.ts",
+    "src/app/account/presentation/views/profile-settings-view/profile-settings-view.spec.ts"
+  ]
+}
