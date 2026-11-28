@@ -1,25 +1,26 @@
-import {Component} from '@angular/core';
-import {TranslateService} from '@ngx-translate/core';
-
+import { Component, inject } from '@angular/core';
+import { TranslateService } from '@ngx-translate/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { merge, map } from 'rxjs';
 @Component({
   selector: 'app-language-switcher',
   imports: [],
   templateUrl: './language-switcher.html',
-  styleUrl: './language-switcher.css'
+  styleUrl: './language-switcher.css',
 })
-/**
- * Presentation component that switches the active UI language.
- */
 export class LanguageSwitcher {
-  currentLang = 'es';
-  languages = ['es', 'en'];
-
-  constructor(private translate: TranslateService) {
-    this.currentLang = translate.getCurrentLang() || 'es';
+  private translate = inject(TranslateService);
+  private language = toSignal(
+    merge(this.translate.onLangChange, this.translate.onFallbackLangChange).pipe(
+      map(() => this.translate.getCurrentLang() || this.translate.getFallbackLang() || 'en'),
+    ),
+    { initialValue: this.translate.getCurrentLang() || this.translate.getFallbackLang() || 'en' },
+  );
+  get currentLang() {
+    return this.language();
   }
-
+  languages = ['es', 'en'];
   useLanguage(language: string) {
     this.translate.use(language);
-    this.currentLang = language;
   }
 }
