@@ -1,7 +1,7 @@
 import { Component, inject, signal, OnDestroy, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
-import { DatePipe } from '@angular/common';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { environment } from '../../../../../environments/environment';
 import { UserStore } from '../../../../account/application/user-store';
 interface Contact {
@@ -24,108 +24,13 @@ interface Entry {
 @Component({
   selector: 'app-notifications',
   standalone: true,
-  imports: [FormsModule, DatePipe],
-  template: `
-    <h1>Avisos de emergencia</h1>
-    <p>
-      Los avisos llegan a esta bandeja cuando ambas personas aceptan el vínculo de confianza. Se
-      actualiza cada tres segundos.
-    </p>
-    @if (error()) {
-      <p role="alert">{{ error() }}</p>
-    }
-    <label
-      ><input type="checkbox" [ngModel]="enabled()" (ngModelChange)="preference($event)" /> Recibir
-      nuevas alertas de mis contactos</label
-    >
-    <h2>Contactos de confianza</h2>
-    <label
-      >Persona
-      <select [(ngModel)]="target">
-        <option value="">Seleccionar</option>
-        @for (person of directory(); track person.accountId) {
-          <option [value]="person.accountId">{{ person.name }}</option>
-        }
-      </select></label
-    >
-    <button (click)="invite()" [disabled]="!target">Invitar</button>
-    @for (c of contacts(); track c.id) {
-      <p>
-        {{ name(c.requester === me() ? c.recipient : c.requester) }} — {{ c.status }}
-        @if (c.status === 'PENDING' && c.recipient === me()) {
-          <button (click)="accept(c.id)">Aceptar invitación</button>
-        }
-        @if (c.status !== 'REVOKED') {
-          <button (click)="revoke(c.id)">Revocar vínculo</button>
-        }
-      </p>
-    }
-    <h2>Avisos recibidos</h2>
-    @if (notices().length === 0) {
-      <p>Todavía no has recibido avisos.</p>
-    }
-    @for (n of notices(); track n.id) {
-      <article [class.unread]="!n.read_at">
-        <h3>
-          {{
-            n.event_type === 'EmergencyAlertCreated' ? 'Alerta de emergencia' : 'Alerta cancelada'
-          }}
-        </h3>
-        <p>{{ name(payload(n).accountId) }} · {{ n.received_at | date: 'short' }}</p>
-        <p>Estado: {{ payload(n).status }} · Tipo: {{ payload(n).type }}</p>
-        <p>Ubicación comunicada: {{ payload(n).latitude }}, {{ payload(n).longitude }}</p>
-        <p>Identificador de alerta: {{ payload(n).id }}</p>
-        @if (!n.read_at) {
-          <button (click)="read(n.id)">Marcar como leído</button>
-        }
-      </article>
-    }
-    <button (click)="previous()" [disabled]="page === 0">Anterior</button>
-    <span> Página {{ page + 1 }} </span
-    ><button (click)="next()" [disabled]="notices().length < 50">Siguiente</button>
-  `,
-  styles: [
-    `
-      :host {
-        display: block;
-        box-sizing: border-box;
-        max-width: 950px;
-        margin: auto;
-        background: #fff;
-        color: #17212b;
-        padding: 24px;
-        border-radius: 12px;
-        overflow-wrap: anywhere;
-      }
-      select {
-        max-width: 100%;
-      }
-      article {
-        overflow-wrap: anywhere;
-      }
-      article {
-        border: 1px solid #ddd;
-        border-radius: 10px;
-        padding: 16px;
-        margin: 14px 0;
-      }
-      .unread {
-        border-left: 5px solid #c62828;
-        background: #fff6f4;
-      }
-      button,
-      select {
-        padding: 8px;
-        margin: 6px;
-      }
-      p {
-        line-height: 1.5;
-      }
-    `,
-  ],
+  imports: [FormsModule, TranslateModule],
+  templateUrl: './notifications.html',
+  styleUrl: './notifications.css',
 })
 export class NotificationsView implements OnInit, OnDestroy {
   private http = inject(HttpClient);
+  private translate = inject(TranslateService);
   private user = inject(UserStore);
   private base = environment.serverBaseUrl + environment.apiBasePath + '/communities';
   contacts = signal<Contact[]>([]);
@@ -133,7 +38,10 @@ export class NotificationsView implements OnInit, OnDestroy {
   directory = signal<Entry[]>([]);
   enabled = signal(true);
   error = signal('');
-  target = '';
+  search = '';
+  loadingDirectory = signal(true);
+  directoryError = signal('');
+  busy = signal(false);
   page = 0;
   private timer?: ReturnType<typeof setInterval>;
   private destroyed = false;
@@ -144,15 +52,19 @@ export class NotificationsView implements OnInit, OnDestroy {
     this.http
       .get<Entry[]>(environment.serverBaseUrl + environment.apiBasePath + '/account/directory')
       .subscribe({
-        next: (v) => this.directory.set(v.filter((x) => x.accountId !== this.me())),
-        error: () => this.error.set('No se pudo cargar el directorio.'),
+        next: (v) => {
+          this.directory.set(v.filter((x) => x.accountId !== this.me()));
+          this.loadingDirectory.set(false);
+        },
+        error: () => {
+          this.directoryError.set('CONTACTS_UI.DIRECTORY_ERROR');
+          this.loadingDirectory.set(false);
+        },
       });
-    this.http
-      .get<{ enabled: boolean }>(this.base + '/notification-preferences')
-      .subscribe({
-        next: (v) => this.enabled.set(v.enabled),
-        error: () => this.error.set('No se pudieron cargar las preferencias.'),
-      });
+    this.http.get<{ enabled: boolean }>(this.base + '/notification-preferences').subscribe({
+      next: (v) => this.enabled.set(v.enabled),
+      error: () => this.error.set('CONTACTS_UI.PREFERENCES_LOAD_ERROR'),
+    });
     this.refresh();
     this.timer = setInterval(() => this.refresh(), 3000);
   }
@@ -166,7 +78,7 @@ export class NotificationsView implements OnInit, OnDestroy {
       next: (v) => {
         if (!this.destroyed && account === this.me()) this.contacts.set(v);
       },
-      error: () => this.error.set('No se pudo actualizar. Se reintentará automáticamente.'),
+      error: () => this.error.set('CONTACTS_UI.REFRESH_ERROR'),
     });
     this.http.get<Notice[]>(this.base + '/notifications?page=' + this.page).subscribe({
       next: (v) => {
@@ -175,11 +87,65 @@ export class NotificationsView implements OnInit, OnDestroy {
           this.error.set('');
         }
       },
-      error: () => this.error.set('No se pudo consultar la bandeja.'),
+      error: () => this.error.set('CONTACTS_UI.INBOX_ERROR'),
     });
+  }
+  visibleDirectory() {
+    const query = this.search.trim().toLocaleLowerCase();
+    return this.directory().filter((person) => person.name.toLocaleLowerCase().includes(query));
+  }
+  link(accountId: string) {
+    return this.contacts().find(
+      (contact) => contact.requester === accountId || contact.recipient === accountId,
+    );
+  }
+  initials(name: string) {
+    return (
+      name
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((part) => part[0])
+        .join('')
+        .toLocaleUpperCase() || '?'
+    );
+  }
+  status(contact: Contact) {
+    switch (contact.status) {
+      case 'ACCEPTED':
+        return 'CONTACTS_UI.CONTACT_ACCEPTED';
+      case 'PENDING':
+        return contact.recipient === this.me()
+          ? 'CONTACTS_UI.INVITATION_RECEIVED'
+          : 'CONTACTS_UI.INVITATION_SENT';
+      case 'REJECTED':
+        return 'CONTACTS_UI.INVITATION_REJECTED';
+      case 'REVOKED':
+        return 'CONTACTS_UI.CONTACT_REVOKED';
+      default:
+        return 'CONTACTS_UI.NO_CONNECTION';
+    }
+  }
+  reject(id: string) {
+    this.action(this.http.put(this.base + '/contacts/' + id + '/reject', {}));
   }
   name(id: string) {
     return this.directory().find((x) => x.accountId === id)?.name ?? id;
+  }
+  alertType(value: string) {
+    return ['Botón de pánico (Emergencia)', 'PANIC'].includes(value)
+      ? this.translate.instant('CONTACTS_UI.PANIC_TYPE')
+      : value;
+  }
+  date(value: string) {
+    const date = new Date(value);
+    if (!Number.isFinite(date.getTime())) return '—';
+    const lang = this.translate.getCurrentLang() || this.translate.getFallbackLang() || 'en';
+    return new Intl.DateTimeFormat(lang.startsWith('es') ? 'es-PE' : 'en-US', {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    }).format(date);
   }
   payload(n: Notice) {
     return JSON.parse(n.payload) as {
@@ -192,17 +158,22 @@ export class NotificationsView implements OnInit, OnDestroy {
     };
   }
   private action(request: import('rxjs').Observable<unknown>) {
+    if (this.busy()) return;
+    this.busy.set(true);
     request.subscribe({
       next: () => {
+        this.busy.set(false);
         this.error.set('');
         this.refresh();
       },
-      error: () =>
-        this.error.set('No se pudo completar la operación. Comprueba tu sesión y tus permisos.'),
+      error: () => {
+        this.busy.set(false);
+        this.error.set('CONTACTS_UI.OPERATION_ERROR');
+      },
     });
   }
-  invite() {
-    this.action(this.http.post(this.base + '/contacts', { accountId: this.target }));
+  invite(accountId: string) {
+    this.action(this.http.post(this.base + '/contacts', { accountId }));
   }
   accept(id: string) {
     this.action(this.http.put(this.base + '/contacts/' + id + '/accept', {}));
@@ -214,12 +185,10 @@ export class NotificationsView implements OnInit, OnDestroy {
     this.action(this.http.put(this.base + '/notifications/' + id + '/read', {}));
   }
   preference(enabled: boolean) {
-    this.http
-      .put(this.base + '/notification-preferences', { enabled })
-      .subscribe({
-        next: () => this.enabled.set(enabled),
-        error: () => this.error.set('No se guardaron las preferencias.'),
-      });
+    this.http.put(this.base + '/notification-preferences', { enabled }).subscribe({
+      next: () => this.enabled.set(enabled),
+      error: () => this.error.set('CONTACTS_UI.PREFERENCES_SAVE_ERROR'),
+    });
   }
   previous() {
     this.page--;
