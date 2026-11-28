@@ -26,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [account, emergencies, sprint3]
+        suite: [account, emergencies, sprint3, contacts, reports, dashboard, maps, communities, profile, app-language]
     steps:
       - name: Checkout
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6

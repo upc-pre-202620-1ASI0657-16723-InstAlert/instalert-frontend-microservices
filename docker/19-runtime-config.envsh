@@ -1,0 +1,10 @@
+#!/bin/sh
+# Sourced by nginx entrypoint before its template renderer; no secrets are printed.
+set -eu
+export GATEWAY_UPSTREAM="${GATEWAY_UPSTREAM:-http://api-gateway:8080}"
+export ACCOUNT_DOCS_UPSTREAM="${ACCOUNT_DOCS_UPSTREAM:-http://ms-account:8081}"
+export EMERGENCIES_DOCS_UPSTREAM="${EMERGENCIES_DOCS_UPSTREAM:-http://ms-emergencies:8083}"
+export INCIDENTS_DOCS_UPSTREAM="${INCIDENTS_DOCS_UPSTREAM:-http://ms-incidents:8084}"
+export COMMUNITIES_DOCS_UPSTREAM="${COMMUNITIES_DOCS_UPSTREAM:-http://ms-communities:8086}"
+export NGINX_RESOLVER="${NGINX_RESOLVER:-$(awk '$1=="nameserver" {print $2; exit}' /etc/resolv.conf)}"
+case "$NGINX_RESOLVER" in *:*) export NGINX_RESOLVER="[$NGINX_RESOLVER]";; esac
