@@ -1,3 +1,6 @@
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { uiMessage } from '../../../../shared/presentation/ui-message';
+import { LanguageSwitcher } from '../../../../shared/presentation/components/language-switcher/language-switcher';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { NgIf, NgFor } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -42,7 +45,7 @@ interface CommunityAdmin {
 @Component({
   selector: 'app-admin-dashboard',
   standalone: true,
-  imports: [NgIf, NgFor, FormsModule],
+  imports: [TranslateModule, LanguageSwitcher, NgIf, NgFor, FormsModule],
   templateUrl: './admin-dashboard.html',
   styleUrl: './admin-dashboard.css',
 })
@@ -51,6 +54,10 @@ export class AdminDashboardComponent implements OnInit {
   private emergencyApi = inject(EmergencyHttpAdapter);
   private router = inject(Router);
   private userStore = inject(UserStore);
+  private translate = inject(TranslateService);
+  message(value: string | null | undefined) {
+    return uiMessage(this.translate, value);
+  }
 
   users = signal<UserAdmin[]>([]);
   incidents = signal<IncidentAdmin[]>([]);
@@ -201,7 +208,7 @@ export class AdminDashboardComponent implements OnInit {
   }
 
   deleteUser(accountId: string): void {
-    if (!confirm('Â¿EstÃ¡s seguro de eliminar este usuario?')) return;
+    if (!confirm(this.message('¿Estás seguro de eliminar este usuario?'))) return;
     this.http.delete(`${this.usersUrl}/${accountId}`).subscribe({
       next: () => this.loadUsers(),
       error: () => console.error('Error eliminando usuario'),
@@ -249,7 +256,7 @@ export class AdminDashboardComponent implements OnInit {
   }
 
   deleteIncident(id: number): void {
-    if (!confirm('Â¿EstÃ¡s seguro de eliminar este reporte?')) return;
+    if (!confirm(this.message('¿Estás seguro de eliminar este reporte?'))) return;
     this.http.delete(`${this.incidentsUrl}/${id}`).subscribe({
       next: () => this.loadIncidents(),
       error: () => console.error('Error eliminando incidente'),
@@ -264,7 +271,7 @@ export class AdminDashboardComponent implements OnInit {
   }
 
   deleteCommunity(id: number): void {
-    if (!confirm('Â¿EstÃ¡s seguro de eliminar esta comunidad?')) return;
+    if (!confirm(this.message('¿Estás seguro de eliminar esta comunidad?'))) return;
     this.http.delete(`${this.communitiesUrl}/${id}`).subscribe({
       next: () => this.loadCommunities(),
       error: () => console.error('Error eliminando comunidad'),

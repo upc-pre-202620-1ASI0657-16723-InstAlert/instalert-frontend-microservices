@@ -1,83 +1,98 @@
 <div class="admin-layout">
-
   <!-- Sidebar -->
   <aside class="admin-sidebar">
     <div class="sidebar-brand">
       <span class="shield">!</span>
       <div>
         <h2>InstAlert</h2>
-        <span>Panel Admin</span>
+        <span>{{ 'APP_UI.ADMIN_PANEL' | translate }}</span>
       </div>
     </div>
 
     <nav class="sidebar-nav">
       <button [class.active]="activeSection() === 'users'" (click)="activeSection.set('users')">
-         Usuarios
+        {{ 'APP_UI.USERS' | translate }}
       </button>
-      <button [class.active]="activeSection() === 'incidents'" (click)="activeSection.set('incidents')">
-         Incidentes
+      <button
+        [class.active]="activeSection() === 'incidents'"
+        (click)="activeSection.set('incidents')"
+      >
+        {{ 'APP_UI.INCIDENTS' | translate }}
       </button>
-      <button [class.active]="activeSection() === 'emergencies'" (click)="activeSection.set('emergencies')">
-         Emergencias
+      <button
+        [class.active]="activeSection() === 'emergencies'"
+        (click)="activeSection.set('emergencies')"
+      >
+        {{ 'APP_UI.EMERGENCIES' | translate }}
       </button>
-      <button [class.active]="activeSection() === 'communities'" (click)="activeSection.set('communities')">
-         Comunidades
+      <button
+        [class.active]="activeSection() === 'communities'"
+        (click)="activeSection.set('communities')"
+      >
+        {{ 'APP_UI.COMMUNITIES' | translate }}
       </button>
       <button [class.active]="activeSection() === 'stats'" (click)="activeSection.set('stats')">
-         Estadísticas
+        {{ 'APP_UI.STATISTICS' | translate }}
       </button>
     </nav>
 
-    <button class="logout-btn" (click)="logout()">⏻ Cerrar sesión</button>
+    <button class="logout-btn" (click)="logout()">{{ 'APP_UI.SIGN_OUT' | translate }}</button>
   </aside>
 
   <!-- Main content -->
   <main class="admin-main">
+    <app-language-switcher></app-language-switcher>
 
     <!-- Users section -->
     <div class="section-card" *ngIf="activeSection() === 'users'">
       <div class="section-header">
-        <h3>Gestión de Usuarios</h3>
-        <button class="refresh-btn" (click)="loadUsers()">↻ Actualizar</button>
+        <h3>{{ 'APP_UI.USER_MANAGEMENT' | translate }}</h3>
+        <button class="refresh-btn" (click)="loadUsers()">
+          {{ 'APP_UI.REFRESH' | translate }}
+        </button>
       </div>
 
       <table class="users-table">
         <thead>
-        <tr>
-          <th>ID</th>
-          <th>Nombre</th>
-          <th>Email</th>
-          <th>Teléfono</th>
-          <th>Rol</th>
-          <th>Acciones</th>
-        </tr>
+          <tr>
+            <th>{{ 'APP_UI.ID' | translate }}</th>
+            <th>{{ 'APP_UI.NAME' | translate }}</th>
+            <th>{{ 'APP_UI.EMAIL_2' | translate }}</th>
+            <th>{{ 'APP_UI.PHONE' | translate }}</th>
+            <th>{{ 'APP_UI.ROLE' | translate }}</th>
+            <th>{{ 'APP_UI.ACTIONS' | translate }}</th>
+          </tr>
         </thead>
         <tbody>
-        <tr *ngFor="let user of users()">
-          <td>{{ user.id }}</td>
-          <td>
-            <div class="user-cell">
-              <div class="avatar">{{ user.name.slice(0,2).toUpperCase() }}</div>
-              {{ user.name }}
-            </div>
-          </td>
-          <td>{{ user.email }}</td>
-          <td>{{ user.phone || '—' }}</td>
-          <td>
-            <span class="role-badge" [class.admin]="user.role === 'Admin'">
-              {{ user.role }}
-            </span>
-          </td>
-          <td>
-            <div class="action-btns">
-              <button class="btn-role" (click)="openEditUser(user)">✏️ Editar</button>
-              <button class="btn-role" (click)="changeRole(user)">
-                {{ user.role === 'Admin' ? '👤 Quitar Admin' : '⭐ Hacer Admin' }}
-              </button>
-              <button class="btn-delete" (click)="deleteUser(user.accountId)">🗑️ Desactivar</button>
-            </div>
-          </td>
-        </tr>
+          <tr *ngFor="let user of users()">
+            <td>{{ user.id }}</td>
+            <td>
+              <div class="user-cell">
+                <div class="avatar">{{ user.name.slice(0, 2).toUpperCase() }}</div>
+                {{ user.name }}
+              </div>
+            </td>
+            <td>{{ user.email }}</td>
+            <td>{{ user.phone || '—' }}</td>
+            <td>
+              <span class="role-badge" [class.admin]="user.role === 'Admin'">
+                {{ message(user.role) }}
+              </span>
+            </td>
+            <td>
+              <div class="action-btns">
+                <button class="btn-role" (click)="openEditUser(user)">
+                  {{ 'APP_UI.EDIT' | translate }}
+                </button>
+                <button class="btn-role" (click)="changeRole(user)">
+                  {{ message(user.role === 'Admin' ? '👤 Quitar Admin' : '⭐ Hacer Admin') }}
+                </button>
+                <button class="btn-delete" (click)="deleteUser(user.accountId)">
+                  {{ 'APP_UI.DEACTIVATE' | translate }}
+                </button>
+              </div>
+            </td>
+          </tr>
         </tbody>
       </table>
     </div>
@@ -85,45 +100,49 @@
     <!-- Incidents section -->
     <div class="section-card" *ngIf="activeSection() === 'incidents'">
       <div class="section-header">
-        <h3>Gestión de Incidentes</h3>
-        <button class="refresh-btn" (click)="loadIncidents()">↻ Actualizar</button>
+        <h3>{{ 'APP_UI.INCIDENT_MANAGEMENT' | translate }}</h3>
+        <button class="refresh-btn" (click)="loadIncidents()">
+          {{ 'APP_UI.REFRESH' | translate }}
+        </button>
       </div>
 
       <table class="users-table">
         <thead>
-        <tr>
-          <th>ID</th>
-          <th>Tipo</th>
-          <th>Severidad</th>
-          <th>Dirección</th>
-          <th>Estado</th>
-          <th>Acciones</th>
-        </tr>
+          <tr>
+            <th>{{ 'APP_UI.ID' | translate }}</th>
+            <th>{{ 'APP_UI.TYPE' | translate }}</th>
+            <th>{{ 'APP_UI.SEVERITY' | translate }}</th>
+            <th>{{ 'APP_UI.ADDRESS' | translate }}</th>
+            <th>{{ 'APP_UI.STATUS' | translate }}</th>
+            <th>{{ 'APP_UI.ACTIONS' | translate }}</th>
+          </tr>
         </thead>
         <tbody>
-        <tr *ngFor="let incident of incidents()">
-          <td>{{ incident.id }}</td>
-          <td>{{ incident.type }}</td>
-          <td>
-            <span class="role-badge" [class.admin]="incident.severity === 'HIGH'">
-              {{ incident.severity }}
-            </span>
-          </td>
-          <td>{{ incident.address }}</td>
-          <td>
-            <span class="role-badge" [class.admin]="incident.status === 'ACTIVE'">
-              {{ incident.status }}
-            </span>
-          </td>
-          <td>
-            <div class="action-btns">
-              <button class="btn-role" (click)="toggleIncidentStatus(incident)">
-                {{ incident.status === 'ACTIVE' ? '✓ Resolver' : '↺ Reactivar' }}
-              </button>
-              <button class="btn-delete" (click)="deleteIncident(incident.id)">🗑️ Borrar</button>
-            </div>
-          </td>
-        </tr>
+          <tr *ngFor="let incident of incidents()">
+            <td>{{ incident.id }}</td>
+            <td>{{ message(incident.type) }}</td>
+            <td>
+              <span class="role-badge" [class.admin]="incident.severity === 'HIGH'">
+                {{ message(incident.severity) }}
+              </span>
+            </td>
+            <td>{{ incident.address }}</td>
+            <td>
+              <span class="role-badge" [class.admin]="incident.status === 'ACTIVE'">
+                {{ message(incident.status) }}
+              </span>
+            </td>
+            <td>
+              <div class="action-btns">
+                <button class="btn-role" (click)="toggleIncidentStatus(incident)">
+                  {{ message(incident.status === 'ACTIVE' ? '✓ Resolver' : '↺ Reactivar') }}
+                </button>
+                <button class="btn-delete" (click)="deleteIncident(incident.id)">
+                  {{ 'APP_UI.DELETE' | translate }}
+                </button>
+              </div>
+            </td>
+          </tr>
         </tbody>
       </table>
     </div>
@@ -131,169 +150,179 @@
     <!-- Emergencies section -->
     <div class="section-card" *ngIf="activeSection() === 'emergencies'">
       <div class="section-header">
-        <h3>Mis emergencias</h3>
-        <button class="refresh-btn" (click)="loadEmergencies()">↻ Actualizar</button>
+        <h3>{{ 'APP_UI.MY_EMERGENCIES' | translate }}</h3>
+        <button class="refresh-btn" (click)="loadEmergencies()">
+          {{ 'APP_UI.REFRESH' | translate }}
+        </button>
       </div>
 
       <table class="users-table">
         <thead>
-        <tr>
-          <th>ID</th>
-          <th>Usuario</th>
-          <th>Tipo</th>
-          <th>Ubicación</th>
-          <th>Hora</th>
-          <th>Estado</th>
-          <th>Acciones</th>
-        </tr>
+          <tr>
+            <th>{{ 'APP_UI.ID' | translate }}</th>
+            <th>{{ 'APP_UI.USER' | translate }}</th>
+            <th>{{ 'APP_UI.TYPE' | translate }}</th>
+            <th>{{ 'APP_UI.LOCATION' | translate }}</th>
+            <th>{{ 'APP_UI.TIME' | translate }}</th>
+            <th>{{ 'APP_UI.STATUS' | translate }}</th>
+            <th>{{ 'APP_UI.ACTIONS' | translate }}</th>
+          </tr>
         </thead>
         <tbody>
-        <tr *ngFor="let emergency of emergencies()">
-          <td>{{ emergency.id }}</td>
-          <td>{{ emergency.accountId }}</td>
-          <td>{{ emergency.type }}</td>
-          <td>{{ emergency.location }}</td>
-          <td>{{ emergency.time }}</td>
-          <td>
-            <span class="role-badge" [class.admin]="emergency.status === 'Activa'">
-              {{ emergency.status }}
-            </span>
-          </td>
-          <td>
-            <div class="action-btns">
-              <button
-                class="btn-role"
-                *ngIf="emergency.status === 'Activa'"
-                (click)="cancelEmergency(emergency)">
-                ✓ Cancelar
-              </button>
-            </div>
-          </td>
-        </tr>
+          <tr *ngFor="let emergency of emergencies()">
+            <td>{{ emergency.id }}</td>
+            <td>{{ emergency.accountId }}</td>
+            <td>{{ message(emergency.type) }}</td>
+            <td>{{ emergency.location }}</td>
+            <td>{{ emergency.time }}</td>
+            <td>
+              <span class="role-badge" [class.admin]="emergency.status === 'Activa'">
+                {{ message(emergency.status) }}
+              </span>
+            </td>
+            <td>
+              <div class="action-btns">
+                <button
+                  class="btn-role"
+                  *ngIf="emergency.status === 'Activa'"
+                  (click)="cancelEmergency(emergency)"
+                >
+                  {{ 'APP_UI.CANCEL' | translate }}
+                </button>
+              </div>
+            </td>
+          </tr>
         </tbody>
       </table>
 
-      <p *ngIf="emergencies().length === 0" style="color:#6b7280; font-size:13px; padding: 12px;">
-        No tienes emergencias registradas.
+      <p *ngIf="emergencies().length === 0" style="color: #6b7280; font-size: 13px; padding: 12px">
+        {{ 'APP_UI.YOU_HAVE_NO_REGISTERED_EMERGENCIES' | translate }}
       </p>
     </div>
     <!-- Communities section -->
     <div class="section-card" *ngIf="activeSection() === 'communities'">
       <div class="section-header">
-        <h3>Gestión de Comunidades</h3>
-        <button class="refresh-btn" (click)="loadCommunities()">↻ Actualizar</button>
+        <h3>{{ 'APP_UI.COMMUNITY_MANAGEMENT' | translate }}</h3>
+        <button class="refresh-btn" (click)="loadCommunities()">
+          {{ 'APP_UI.REFRESH' | translate }}
+        </button>
       </div>
 
       <table class="users-table">
         <thead>
-        <tr>
-          <th>ID</th>
-          <th>Nombre</th>
-          <th>Descripción</th>
-          <th>Visibilidad</th>
-          <th>Creador (ID)</th>
-          <th>Acciones</th>
-        </tr>
+          <tr>
+            <th>{{ 'APP_UI.ID' | translate }}</th>
+            <th>{{ 'APP_UI.NAME' | translate }}</th>
+            <th>{{ 'APP_UI.DESCRIPTION' | translate }}</th>
+            <th>{{ 'APP_UI.VISIBILITY' | translate }}</th>
+            <th>{{ 'APP_UI.OWNER_ID' | translate }}</th>
+            <th>{{ 'APP_UI.ACTIONS' | translate }}</th>
+          </tr>
         </thead>
         <tbody>
-        <tr *ngFor="let community of communities()">
-          <td>{{ community.id }}</td>
-          <td>{{ community.name }}</td>
-          <td>{{ community.description || '—' }}</td>
-          <td>
-        <span class="role-badge" [class.admin]="community.isPrivate">
-          {{ community.isPrivate ? 'Privada' : 'Pública' }}
-        </span>
-          </td>
-          <td>{{ community.ownerId }}</td>
-          <td>
-            <div class="action-btns">
-              <button class="btn-delete" (click)="deleteCommunity(community.id)">🗑️ Borrar</button>
-            </div>
-          </td>
-        </tr>
+          <tr *ngFor="let community of communities()">
+            <td>{{ community.id }}</td>
+            <td>{{ community.name }}</td>
+            <td>{{ community.description || '—' }}</td>
+            <td>
+              <span class="role-badge" [class.admin]="community.isPrivate">
+                {{ message(community.isPrivate ? 'Privada' : 'Pública') }}
+              </span>
+            </td>
+            <td>{{ community.ownerId }}</td>
+            <td>
+              <div class="action-btns">
+                <button class="btn-delete" (click)="deleteCommunity(community.id)">
+                  {{ 'APP_UI.DELETE' | translate }}
+                </button>
+              </div>
+            </td>
+          </tr>
         </tbody>
       </table>
 
-      <p *ngIf="communities().length === 0" style="color:#6b7280; font-size:13px; padding: 12px;">
-        No hay comunidades registradas.
+      <p *ngIf="communities().length === 0" style="color: #6b7280; font-size: 13px; padding: 12px">
+        {{ 'APP_UI.NO_COMMUNITIES_ARE_REGISTERED' | translate }}
       </p>
     </div>
 
-
     <!-- Stats section -->
     <div class="section-card" *ngIf="activeSection() === 'stats'">
-      <h3>Estadísticas Generales</h3>
+      <h3>{{ 'APP_UI.GENERAL_STATISTICS' | translate }}</h3>
       <div class="stats-grid">
         <div class="big-stat">
           <span class="big-number">{{ totalUsers }}</span>
-          <span>Usuarios registrados</span>
+          <span>{{ 'APP_UI.REGISTERED_USERS' | translate }}</span>
         </div>
         <div class="big-stat">
           <span class="big-number admin">{{ totalAdmins }}</span>
-          <span>Administradores</span>
+          <span>{{ 'APP_UI.ADMINISTRATORS' | translate }}</span>
         </div>
         <div class="big-stat">
           <span class="big-number citizen">{{ totalCitizens }}</span>
-          <span>Ciudadanos</span>
+          <span>{{ 'APP_UI.CITIZENS' | translate }}</span>
         </div>
       </div>
 
-      <h3 style="margin-top: 32px;">Incidentes</h3>
+      <h3 style="margin-top: 32px">{{ 'APP_UI.INCIDENTS' | translate }}</h3>
       <div class="stats-grid">
         <div class="big-stat">
           <span class="big-number">{{ totalIncidents }}</span>
-          <span>Total reportados</span>
+          <span>{{ 'APP_UI.TOTAL_REPORTED' | translate }}</span>
         </div>
         <div class="big-stat">
           <span class="big-number admin">{{ activeIncidents }}</span>
-          <span>Activos</span>
+          <span>{{ 'APP_UI.ACTIVE' | translate }}</span>
         </div>
         <div class="big-stat">
           <span class="big-number citizen">{{ resolvedIncidents }}</span>
-          <span>Resueltos</span>
+          <span>{{ 'APP_UI.RESOLVED' | translate }}</span>
         </div>
       </div>
 
-      <h3 style="margin-top: 32px;">Emergencias</h3>
+      <h3 style="margin-top: 32px">{{ 'APP_UI.EMERGENCIES' | translate }}</h3>
       <div class="stats-grid">
         <div class="big-stat">
           <span class="big-number">{{ totalEmergencies }}</span>
-          <span>Total registradas</span>
+          <span>{{ 'APP_UI.TOTAL_REGISTERED' | translate }}</span>
         </div>
         <div class="big-stat">
           <span class="big-number admin">{{ activeEmergencies }}</span>
-          <span>Activas</span>
+          <span>{{ 'APP_UI.ACTIVE_2' | translate }}</span>
         </div>
         <div class="big-stat">
           <span class="big-number citizen">{{ canceledEmergencies }}</span>
-          <span>Canceladas</span>
+          <span>{{ 'APP_UI.CANCELLED' | translate }}</span>
         </div>
       </div>
-      <h3 style="margin-top: 32px;">Comunidades</h3>
+      <h3 style="margin-top: 32px">{{ 'APP_UI.COMMUNITIES' | translate }}</h3>
       <div class="stats-grid">
         <div class="big-stat">
           <span class="big-number">{{ totalCommunities }}</span>
-          <span>Total registradas</span>
+          <span>{{ 'APP_UI.TOTAL_REGISTERED' | translate }}</span>
         </div>
         <div class="big-stat">
           <span class="big-number admin">{{ privateCommunities }}</span>
-          <span>Privadas</span>
+          <span>{{ 'APP_UI.PRIVATE' | translate }}</span>
         </div>
         <div class="big-stat">
           <span class="big-number citizen">{{ publicCommunities }}</span>
-          <span>Públicas</span>
+          <span>{{ 'APP_UI.PUBLIC' | translate }}</span>
         </div>
       </div>
 
       <div class="charts-row">
         <div class="chart-card">
-          <h4 class="chart-title">Usuarios por rol</h4>
+          <h4 class="chart-title">{{ 'APP_UI.USERS_BY_ROLE' | translate }}</h4>
           <div class="bar-chart">
             <div class="bar-row" *ngFor="let item of roleBreakdown">
-              <span class="bar-label">{{ item.label }}</span>
+              <span class="bar-label">{{ message(item.label) }}</span>
               <div class="bar-track">
-                <div class="bar-fill" [style.width.%]="item.pct" [style.background]="item.color"></div>
+                <div
+                  class="bar-fill"
+                  [style.width.%]="item.pct"
+                  [style.background]="item.color"
+                ></div>
               </div>
               <span class="bar-value">{{ item.count }}</span>
             </div>
@@ -301,12 +330,16 @@
         </div>
 
         <div class="chart-card">
-          <h4 class="chart-title">Incidentes por severidad</h4>
+          <h4 class="chart-title">{{ 'APP_UI.INCIDENTS_BY_SEVERITY' | translate }}</h4>
           <div class="bar-chart">
             <div class="bar-row" *ngFor="let item of severityBreakdown">
-              <span class="bar-label">{{ item.label }}</span>
+              <span class="bar-label">{{ message(item.label) }}</span>
               <div class="bar-track">
-                <div class="bar-fill" [style.width.%]="item.pct" [style.background]="item.color"></div>
+                <div
+                  class="bar-fill"
+                  [style.width.%]="item.pct"
+                  [style.background]="item.color"
+                ></div>
               </div>
               <span class="bar-value">{{ item.count }}</span>
             </div>
@@ -314,12 +347,16 @@
         </div>
 
         <div class="chart-card">
-          <h4 class="chart-title">Incidentes por estado</h4>
+          <h4 class="chart-title">{{ 'APP_UI.INCIDENTS_BY_STATUS' | translate }}</h4>
           <div class="bar-chart">
             <div class="bar-row" *ngFor="let item of statusBreakdown">
-              <span class="bar-label">{{ item.label }}</span>
+              <span class="bar-label">{{ message(item.label) }}</span>
               <div class="bar-track">
-                <div class="bar-fill" [style.width.%]="item.pct" [style.background]="item.color"></div>
+                <div
+                  class="bar-fill"
+                  [style.width.%]="item.pct"
+                  [style.background]="item.color"
+                ></div>
               </div>
               <span class="bar-value">{{ item.count }}</span>
             </div>
@@ -331,31 +368,35 @@
     <!-- Edit user modal -->
     <div class="modal-overlay" *ngIf="editingUser()">
       <div class="modal-box">
-        <h3>Editar usuario</h3>
+        <h3>{{ 'APP_UI.EDIT_USER' | translate }}</h3>
         <label>
-          Correo
+          {{ 'APP_UI.EMAIL_3' | translate }}
           <input type="email" [(ngModel)]="editEmail" />
         </label>
         <label>
-          Teléfono
+          {{ 'APP_UI.PHONE' | translate }}
           <input type="text" [(ngModel)]="editPhone" />
         </label>
         <label>
-          Fecha de nacimiento
+          {{ 'APP_UI.DATE_OF_BIRTH' | translate }}
           <input type="date" [(ngModel)]="editBirthDate" />
         </label>
         <label>
-          Género
+          {{ 'APP_UI.GENDER' | translate }}
           <select [(ngModel)]="editGender">
-            <option value="">Sin especificar</option>
-            <option>Femenino</option>
-            <option>Masculino</option>
-            <option>Otro</option>
+            <option value="">{{ 'APP_UI.UNSPECIFIED' | translate }}</option>
+            <option value="Femenino">{{ 'APP_UI.FEMALE' | translate }}</option>
+            <option value="Masculino">{{ 'APP_UI.MALE' | translate }}</option>
+            <option value="Otro">{{ 'APP_UI.OTHER' | translate }}</option>
           </select>
         </label>
         <div class="modal-actions">
-          <button class="btn-role" (click)="closeEditUser()">Cancelar</button>
-          <button class="btn-save" (click)="saveUserEdit()">Guardar cambios</button>
+          <button class="btn-role" (click)="closeEditUser()">
+            {{ 'APP_UI.CANCEL_2' | translate }}
+          </button>
+          <button class="btn-save" (click)="saveUserEdit()">
+            {{ 'APP_UI.SAVE_CHANGES' | translate }}
+          </button>
         </div>
       </div>
     </div>
