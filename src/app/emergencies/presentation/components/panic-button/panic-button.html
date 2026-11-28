@@ -1,47 +1,57 @@
 <div class="panic-section">
-  <button class="panic-button-circle" (click)="triggerClick()"></button>
-  <h2 class="panic-title">Botón de pánico</h2>
+  <button
+    class="panic-button-circle"
+    [attr.aria-label]="'SIDEBAR.PANIC_BUTTON' | translate"
+    (click)="triggerClick()"
+  ></button>
+  <h2 class="panic-title">{{ 'PANIC_UI.PANIC_BUTTON' | translate }}</h2>
   <p class="panic-description">
-    Presiona para registrar tu alerta<br>
-    cercanos y autoridades de una<br>
-    emergencia.
+    {{ 'PANIC_UI.PRESS_TO_RECORD_YOUR_EMERGENCY_ALERT' | translate }}<br />
+    {{ 'PANIC_UI.NOTICES_ARE_SENT_TO_YOUR_ACCEPTED' | translate }}<br />
+    {{ 'PANIC_UI.TRUSTED_CONTACTS_IN_THE_APPLICATION' | translate }}
   </p>
 </div>
 
 @if (showConfirmation) {
   <div class="modal-backdrop">
     <div class="modal-container">
-
       <div class="icon-wrapper">
         <div class="circle-icon"></div>
       </div>
 
-      <h2 class="modal-title">¿Confirmar alerta de emergencia?</h2>
+      <h2 class="modal-title">{{ 'PANIC_UI.CONFIRM_EMERGENCY_ALERT' | translate }}</h2>
 
       <p class="modal-description">
-        Se registrará tu alerta con la ubicación actual.<br>
-        Tu ubicación será adjuntada.
+        {{ 'PANIC_UI.YOUR_ALERT_WILL_BE_RECORDED_WITH_YOUR_CURRENT_LOCATION' | translate }}<br />
+        {{ 'PANIC_UI.YOUR_LOCATION_WILL_BE_ATTACHED' | translate }}
       </p>
 
       <div class="location-box">
-        <h4>Moquegua — Perú</h4>
+        <h4>{{ 'PANIC_UI.ALERT_LOCATION_LABEL' | translate }}</h4>
         @if (location()) {
-          <p>Lat: {{ location()!.latitude }} | Lon: {{ location()!.longitude }} | Precision: ±{{ location()!.accuracy }}m</p>
+          <p>
+            {{ 'PANIC_UI.LAT' | translate }} {{ location()!.latitude }}
+            {{ 'PANIC_UI.LON' | translate }} {{ location()!.longitude }}
+            {{ 'PANIC_UI.ACCURACY' | translate }}{{ location()!.accuracy }}m
+          </p>
         } @else {
-          <p>Obteniendo ubicación exacta...</p>
+          <p>{{ 'PANIC_UI.GETTING_LOCATION' | translate }}</p>
         }
-        <span class="badge-green">GPS capturado automáticamente</span>
+        <span class="badge-green">{{
+          'PANIC_UI.LOCATION_CAPTURED_AUTOMATICALLY' | translate
+        }}</span>
       </div>
 
       <div class="warning-box">
-        Esta accion alertara servicios de emergencia locales.
+        {{ 'PANIC_UI.THIS_RECORDS_AN_ALERT_AND_QUEUES_IN_APP_NOTICES' | translate }}
       </div>
 
       <div class="action-buttons">
-        <button class="btn-cancel" (click)="cancel()">Cancelar</button>
-        <button class="btn-confirm" (click)="confirm()">Enviar Alerta</button>
+        <button class="btn-cancel" (click)="cancel()">{{ 'PANIC_UI.CANCEL' | translate }}</button>
+        <button class="btn-confirm" (click)="confirm()">
+          {{ 'PANIC_UI.SEND_ALERT' | translate }}
+        </button>
       </div>
-
     </div>
   </div>
 }
