@@ -1,10 +1,11 @@
+import { TranslateModule } from '@ngx-translate/core';
 import { Component, output, input } from '@angular/core';
 import { Geolocation } from '../../../domain/value-objects/geolocation.value-object';
 
 @Component({
   selector: 'app-panic-button',
   standalone: true,
-  imports: [],
+  imports: [TranslateModule],
   templateUrl: './panic-button.html',
   styleUrl: './panic-button.css',
 })

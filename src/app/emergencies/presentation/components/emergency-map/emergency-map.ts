@@ -1,7 +1,9 @@
-import { Component, input, effect, OnInit, OnDestroy } from '@angular/core';
+import { Component, input, effect, inject, OnInit, OnDestroy } from '@angular/core';
 import { Geolocation } from '../../../domain/value-objects/geolocation.value-object';
 import { AlertHistory } from '../../../domain/entities/emergency-alert.entity';
 import * as L from 'leaflet';
+import { TranslateService } from '@ngx-translate/core';
+import { localizeMap, mapText } from '../../../../shared/presentation/maps/map-i18n';
 
 @Component({
   selector: 'app-emergency-map',
@@ -22,6 +24,8 @@ export class EmergencyMapComponent implements OnInit, OnDestroy {
   userLocation = input<Geolocation | null>(null);
   alerts = input<AlertHistory[]>([]);
 
+  private translate = inject(TranslateService);
+  private mapCleanup?: () => void;
   private map!: L.Map;
   private userMarker!: L.Marker;
 
@@ -56,6 +60,7 @@ export class EmergencyMapComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    this.mapCleanup?.();
     if (this.map) {
       this.map.remove();
     }
@@ -63,13 +68,14 @@ export class EmergencyMapComponent implements OnInit, OnDestroy {
 
   private initMap() {
     // Coordenadas iniciales (Centro de Perú por defecto)
-    this.map = L.map('leaflet-map').setView([-12.0464, -77.0428], 14);
+    this.map = L.map('leaflet-map', { zoomControl: false }).setView([-12.0464, -77.0428], 14);
 
     // Cargamos los "azulejos" (tiles) de OpenStreetMap
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '© OpenStreetMap contributors',
       maxZoom: 19,
     }).addTo(this.map);
+    this.mapCleanup = localizeMap(this.map, this.translate);
   }
 
   private updateUserMarker(lat: number, lng: number) {
@@ -88,7 +94,11 @@ export class EmergencyMapComponent implements OnInit, OnDestroy {
 
       this.userMarker = L.marker([lat, lng], { icon: userIcon })
         .addTo(this.map)
-        .bindPopup('<b>Tú estás aquí</b>');
+        .bindPopup(() => {
+          const label = document.createElement('b');
+          label.textContent = mapText(this.translate, 'APPROXIMATE');
+          return label;
+        });
     }
   }
 }

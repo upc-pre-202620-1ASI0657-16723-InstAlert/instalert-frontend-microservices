@@ -134,7 +134,7 @@ export class PanicButtonStore {
         this.pendingRequest = null;
       console.error('El backend no pudo guardar la emergencia', error);
       this.error.set(
-        'No se pudo confirmar la alerta. Comprueba tu ubicación y conexión y vuelve a intentar.',
+        'PANIC_UI.CREATE_ERROR',
       );
     } finally {
       this.busy.set(false);
@@ -170,7 +170,7 @@ export class PanicButtonStore {
       this.dashboardState.set(remaining ? 'active' : 'canceled');
     } catch (error) {
       console.error('Error cancelando en BD', error);
-      this.error.set('No se pudo confirmar la cancelación. Vuelve a intentar.');
+      this.error.set('PANIC_UI.CANCEL_ERROR');
     } finally {
       this.busy.set(false);
     }
