@@ -1,24 +1,23 @@
 <div class="dashboard-container">
-
   <div class="risk-banner" [class]="'bg-' + riskLevel">
     <div class="banner-content">
       @if (riskLevel === 'danger') {
         <span class="icon">🚨</span>
         <div>
-          <h3>Alerta Alta</h3>
-          <p>Hay {{ activeEmergenciesCount }} alertas activas en tu cuenta.</p>
+          <h3>{{ 'DASHBOARD.HIGH_ALERT' | translate }}</h3>
+          <p>{{ 'DASHBOARD.ACTIVE_ALERTS' | translate: { count: activeEmergenciesCount } }}</p>
         </div>
       } @else if (riskLevel === 'warning') {
         <span class="icon">⚠️</span>
         <div>
-          <h3>Precaución Moderada</h3>
-          <p>Tienes una alerta activa en tu cuenta.</p>
+          <h3>{{ 'DASHBOARD.MODERATE_CAUTION' | translate }}</h3>
+          <p>{{ 'DASHBOARD.ONE_ACTIVE_ALERT' | translate }}</p>
         </div>
       } @else {
         <span class="icon">✅</span>
         <div>
-          <h3>Todo en Calma</h3>
-          <p>No tienes alertas activas en este momento.</p>
+          <h3>{{ 'DASHBOARD.ALL_CLEAR' | translate }}</h3>
+          <p>{{ 'DASHBOARD.NO_ACTIVE_ALERTS' | translate }}</p>
         </div>
       }
     </div>
@@ -26,76 +25,77 @@
   <div class="stats-grid">
     <div class="stat-card">
       <span class="stat-value text-blue">{{ totalCitizens }}</span>
-      <span class="stat-label">CIUDADANOS<br>REGISTRADOS</span>
+      <span class="stat-label">{{ 'DASHBOARD.REGISTERED_CITIZENS' | translate }}</span>
     </div>
     <div class="stat-card">
       <span class="stat-value text-green">{{ resolvedReportsCount }}</span>
-      <span class="stat-label">ALERTAS RESUELTAS<br>EN TOTAL</span>
+      <span class="stat-label">{{ 'DASHBOARD.RESOLVED_REPORTS' | translate }}</span>
     </div>
     <div class="stat-card">
       <span class="stat-value text-purple">{{ totalCommunities }}</span>
-      <span class="stat-label">COMUNIDADES<br>CONECTADAS</span>
+      <span class="stat-label">{{ 'DASHBOARD.CONNECTED_COMMUNITIES' | translate }}</span>
     </div>
   </div>
 
   <div class="main-grid">
-
     <div class="left-panel">
       <div class="card map-card">
         <div class="card-header">
-          <h4>Mapa de Calor Local</h4>
-          <span class="badge">Últimas 24h</span>
+          <h4>{{ 'DASHBOARD.LOCAL_MAP' | translate }}</h4>
+          <span class="badge">{{ 'DASHBOARD.APPROXIMATE_LOCATION' | translate }}</span>
         </div>
-        <div id="dashboard-map" style="width:100%; height:300px; border-radius: 0 0 12px 12px;"></div>
+        <div
+          id="dashboard-map"
+          style="width: 100%; height: 300px; border-radius: 0 0 12px 12px"
+        ></div>
       </div>
 
       <div class="action-stack">
-        <button class="btn-main btn-panic-dash" routerLink="/boton-panico">
-          🚨 IR AL BOTÓN DE PÁNICO
+        <button class="btn-main btn-panic-dash" routerLink="/app/boton-panico">
+          🚨 {{ 'DASHBOARD.GO_TO_PANIC' | translate }}
         </button>
       </div>
     </div>
 
     <div class="right-panel">
-
       <div class="card feed-card">
         <div class="card-header">
-          <h4>Reportes Recientes</h4>
-          <a class="link" routerLink="/reportes">Ver todos</a>
+          <h4>{{ 'DASHBOARD.RECENT_REPORTS' | translate }}</h4>
+          <a class="link" routerLink="/app/reportes">{{ 'DASHBOARD.VIEW_ALL' | translate }}</a>
         </div>
         <div class="list-content">
           @for (report of recentReports; track report.id) {
             <div class="report-item">
               <div class="indicator" [class]="'sev-' + report.severity"></div>
               <div class="item-info">
-                <h5>{{ report.type }}</h5>
+                <h5>{{ incidentType(report.type) }}</h5>
                 <p>{{ report.location }}</p>
               </div>
-              <span class="time">{{ report.time }}</span>
+              <span class="time">{{ timeAgo(report.timeReported) }}</span>
             </div>
+          } @empty {
+            <p class="dashboard-empty">{{ 'DASHBOARD.NO_RECENT_REPORTS' | translate }}</p>
           }
         </div>
       </div>
 
       <div class="contacts-section">
-        <h4 class="section-title">CONTACTOS</h4>
+        <h4 class="section-title">{{ 'DASHBOARD.CONTACTS' | translate }}</h4>
         <div class="contacts-list">
           @for (contact of nearbyContacts; track contact.id) {
             <div class="contact-card">
               <div class="avatar">{{ contact.avatar }}</div>
               <div class="contact-info">
                 <h5>{{ contact.name }}</h5>
-                <p>{{ contact.role }}</p>
+                <p>{{ roleLabel(contact.role) }}</p>
               </div>
             </div>
           }
           @if (nearbyContacts.length === 0) {
-            <p style="color:#6b7280; font-size:13px;">No hay contactos disponibles.</p>
+            <p style="color: #6b7280; font-size: 13px">{{ 'DASHBOARD.NO_CONTACTS' | translate }}</p>
           }
         </div>
       </div>
-
     </div>
-
   </div>
 </div>
