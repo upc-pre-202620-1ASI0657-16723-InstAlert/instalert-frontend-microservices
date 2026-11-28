@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.spec.json",
+  "compilerOptions": {
+    "resolveJsonModule": true
+  },
+  "include": [
+    "src/**/*.d.ts",
+    "src/app/shared/presentation/maps/map-i18n.spec.ts",
+    "src/app/incidents/presentation/views/report-views/risk-language.spec.ts",
+    "src/app/emergencies/presentation/components/gps-confirmation/gps-confirmation.spec.ts"
+  ]
+}

@@ -1,5 +1,25 @@
 <div class="lang-toggle">
-  <span [class.active]="currentLang === 'es'" (click)="useLanguage('es')">ES</span>
+  <span
+    role="button"
+    tabindex="0"
+    [class.active]="currentLang === 'es'"
+    title="Español"
+    (click)="useLanguage('es')"
+    (keydown.enter)="useLanguage('es')"
+    (keydown.space)="$event.preventDefault(); useLanguage('es')"
+    [attr.aria-pressed]="currentLang === 'es'"
+    >ES</span
+  >
   <span class="separator">|</span>
-  <span [class.active]="currentLang === 'en'" (click)="useLanguage('en')">EN</span>
+  <span
+    role="button"
+    tabindex="0"
+    [class.active]="currentLang === 'en'"
+    title="English"
+    (click)="useLanguage('en')"
+    (keydown.enter)="useLanguage('en')"
+    (keydown.space)="$event.preventDefault(); useLanguage('en')"
+    [attr.aria-pressed]="currentLang === 'en'"
+    >EN</span
+  >
 </div>

@@ -11,10 +11,7 @@
     <div class="nav-section">
       <div class="section-title">{{ 'SIDEBAR.MAIN' | translate }}</div>
 
-      <mat-nav-list
-        ><a mat-list-item routerLink="/app/avisos" routerLinkActive="active-link"
-          >Avisos y contactos</a
-        >
+      <mat-nav-list>
         <a mat-list-item routerLink="/app/dashboard" routerLinkActive="active-link"> Dashboard </a>
 
         <a mat-list-item routerLink="/app/boton-panico" routerLinkActive="active-link">
@@ -36,6 +33,10 @@
           {{ 'SIDEBAR.COMMUNITIES' | translate }}
         </a>
 
+        <a mat-list-item routerLink="/app/avisos" routerLinkActive="active-link">
+          {{ 'SIDEBAR.NOTICES_CONTACTS' | translate }}
+        </a>
+
         <a mat-list-item routerLink="/app/perfil" routerLinkActive="active-link">
           {{ 'SIDEBAR.PROFILE' | translate }}
         </a>
@@ -47,10 +48,14 @@
     <div class="user-profile">
       <div class="avatar">{{ initials }}</div>
       <div class="user-details">
-        <span class="name">{{ user()?.name || 'Usuario' }}</span>
-        <span class="role">{{ user()?.role || 'Ciudadano' }}</span>
+        <span class="name">{{ user()?.name || ('APP_UI.USER' | translate) }}</span>
+        <span class="role">{{ roleLabel() }}</span>
       </div>
-      <button class="logout-btn" (click)="logout()">
+      <button
+        class="logout-btn"
+        [attr.aria-label]="'APP_UI.SIGN_OUT' | translate"
+        (click)="logout()"
+      >
         <span>⏻</span>
       </button>
     </div>

@@ -203,3 +203,6 @@
 @media (max-width: 1100px) {
   .main-grid { flex-direction: column; }
 }
+
+.stat-label { white-space:pre-line; }
+.dashboard-empty { padding:16px; color:#8d9aaf; font-size:13px; }

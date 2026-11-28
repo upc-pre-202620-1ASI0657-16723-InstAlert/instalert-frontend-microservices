@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.spec.json",
+  "include": [
+    "src/**/*.d.ts",
+    "src/app/shared/presentation/views/dashboard/dashboard.spec.ts"
+  ],
+  "compilerOptions": {
+    "resolveJsonModule": true
+  }
+}
