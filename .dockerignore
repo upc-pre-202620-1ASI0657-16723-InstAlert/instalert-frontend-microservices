@@ -4,3 +4,6 @@ dist
 .git
 *.log
 .env*
+
+e2e/artifacts
+e2e/node_modules
