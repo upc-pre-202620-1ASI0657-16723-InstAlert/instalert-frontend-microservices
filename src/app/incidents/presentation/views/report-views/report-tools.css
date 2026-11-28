@@ -1,0 +1,142 @@
+.report-tools {
+  margin-top: 18px;
+  padding: 18px;
+  border: 1px solid #30333f;
+  border-radius: 10px;
+  background: #191c24;
+  color: #dce2ec;
+}
+.severity-note {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #30333f;
+}
+.severity-note > span {
+  color: #00d991;
+  font-size: 16px;
+}
+.severity-note p {
+  margin: 0;
+  color: #a6b1c3;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.report-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0 20px;
+}
+.report-pagination > span {
+  color: #a0aec2;
+  font-size: 11px;
+}
+.report-tools button {
+  padding: 8px 12px;
+  border: 1px solid #3a4352;
+  border-radius: 6px;
+  background: #222937;
+  color: #dce2ec;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+.report-tools button:hover:not(:disabled) {
+  border-color: #00d991;
+  background: #00ff8812;
+}
+.report-tools button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.report-tools button:focus-visible {
+  outline: 2px solid #00d991;
+  outline-offset: 3px;
+}
+.evidence-header h4 {
+  font-size: 13px;
+  margin: 0 0 5px;
+  color: #f2f4f8;
+}
+.evidence-header p,
+.evidence-empty {
+  font-size: 11px;
+  color: #929fb3;
+  margin: 0;
+  line-height: 1.7;
+}
+.evidence-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 13px;
+}
+.evidence-tabs button.selected {
+  border-color: #00d991;
+  color: #00f79b;
+  background: #00ff8812;
+}
+.evidence-files {
+  border-top: 1px solid #30333f;
+  margin-top: 16px;
+  padding-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.evidence-caption {
+  font-size: 11px;
+  margin: 0 0 3px;
+  color: #c0ccdc;
+}
+.report-tools .evidence-download {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.evidence-download small {
+  font-size: 10px;
+  color: #00db91;
+  flex-shrink: 0;
+}
+.report-feedback {
+  background: #ef444414;
+  color: #ffaaaa;
+  border: 1px solid #ef44443d;
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+@media (max-width: 600px) {
+  .report-tools {
+    padding: 14px;
+  }
+  .report-pagination {
+    gap: 6px;
+  }
+  .report-tools button {
+    padding: 8px;
+    font-size: 10px;
+  }
+  .report-tools .evidence-download {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.map-location-note {
+  margin: 0 0 14px;
+  font-size: 11px;
+  line-height: 1.7;
+  color: #91adbe;
+}
